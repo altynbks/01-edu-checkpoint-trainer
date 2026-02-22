@@ -1,46 +1,57 @@
-# Getting Started with Create React App
+# Go Playground Checkpoint
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Интерактивная платформа для решения задач на языке Go. Проект представляет собой песочницу (sandbox), где пользователь может писать код, запускать его в реальном времени и проходить автоматические тесты.
 
-## Available Scripts
+## 🚀 Возможности
+* **Режим Run**: Запуск произвольного кода (автоматически добавляет `package main` и `func main`, если нужно).
+* **Режим Submit**: Проверка кода на наборе тестов с использованием локального пакета `piscine`.
+* **Безопасность**: Ограничение импортов (разрешены только стандартные библиотеки и `z01`).
+* **Изоляция**: Каждая сессия запускается в отдельной временной директории.
 
-In the project directory, you can run:
+---
 
-### `npm start`
+## 🛠 Технологический стек
+* **Frontend**: React, TypeScript, Monaco Editor (как в VS Code).
+* **Backend**: Go (Gin Gonic), запуск процессов через `os/exec`.
+* **Инфраструктура**: Go Modules (директива `replace` для работы с локальными пакетами).
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+---
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## 📂 Структура проекта
+```text
+go-playground/
+├── backend/            # API сервер на Go
+│   ├── handlers/       # Обработчики HTTP запросов
+│   ├── problems/       # База задач и тестов
+│   ├── runner/         # Движок выполнения кода (Sandbox)
+│   └── main.go         # Точка входа бэкенда
+├── src/                # Frontend на React
+│   ├── components/     # UI компоненты (Editor, ResultBox и др.)
+│   ├── data/           # Описание задач на фронтенде
+│   └── App.tsx         # Главный компонент
+└── README.md
 
-### `npm test`
+⚙️ Установка и запуск
+1. Требования
+Установленный Go (версия 1.18+)
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Установленный Node.js
 
-### `npm run build`
+2. Запуск бэкенда
+Bash
+cd backend
+go mod tidy
+go run main.go
+Сервер запустится на http://localhost:8080
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+3. Запуск фронтенда
+Bash
+# В корневом каталоге проекта
+npm install
+npm start
+Приложение откроется на http://localhost:3000
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+⚠️ Важные замечания
+Безопасность: Движок блокирует системные вызовы и небезопасные импорты на уровне парсера.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+Порты: Убедитесь, что порты 8080 и 3000 свободны.

@@ -10,283 +10,388 @@ export const problems: Problem[] = [
     title: "only1",
     description: `Write a program that displays a 1 character on the standard output and nothing else.
 
-Usage:
+### Usage
+
+\`\`\`console
 $ go run .
 1
 $ go run . "a" "b"
 1
 $ go run . "a" "b" "c"
-1`
+1
+\`\`\``
   },
   {
     id: 2,
     title: "onlya",
     description: `Write a program that displays an 'a' character on the standard output and nothing else.
 
-Usage:
+### Usage
+
+\`\`\`console
 $ go run .
 a
 $ go run . "some text"
 a
 $ go run . "a" "b" "c"
-a`
+a
+\`\`\``
   },
   {
     id: 3,
     title: "onlyb",
     description: `Write a program that displays a 'b' character on the standard output and nothing else.
 
-Usage:
+### Usage
+
+\`\`\`console
 $ go run .
 b
 $ go run . "hello"
 b
 $ go run . 1 2 3
-b`
+b
+\`\`\``
   },
   {
     id: 4,
     title: "onlyf",
     description: `Write a program that displays an 'f' character on the standard output and nothing else.
 
-Usage:
+### Usage
+
+\`\`\`console
 $ go run .
 f
 $ go run . "test"
 f
 $ go run . "arg1" "arg2"
-f`
+f
+\`\`\``
   },
   {
     id: 5,
     title: "onlyz",
     description: `Write a program that displays a 'z' character on the standard output and nothing else.
 
-Usage:
+### Usage
+
+\`\`\`console
 $ go run .
 z
 $ go run . "anything"
 z
 $ go run . "x" "y" "z"
-z`
+z
+\`\`\``
   },
-{
+  {
     id: 6,
     title: "checknumber",
     description: `Write a function that takes a string as an argument and returns true if the string contains any number, otherwise return false.
 
-Expected function
-func CheckNumber(arg string) bool {
-}
+### Expected function
 
-Usage
+\`\`\`go
+func CheckNumber(arg string) bool {
+
+}
+\`\`\`
+
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
+
 import (
 	"fmt"
 )
+
 func main() {
 	fmt.Println(CheckNumber("Hello"))
 	fmt.Println(CheckNumber("Hello1"))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run .
 false
-true`
+true
+\`\`\``
   },
-{
-  id: 7,
-  title: "countalpha",
-  description: `Write a function CountAlpha() that takes a string as an argument and returns the number of alphabetic characters in the string.
+  {
+    id: 7,
+    title: "countalpha",
+    description: `Write a function CountAlpha() that takes a string as an argument and returns the number of alphabetic characters in the string.
 
-Expected functions
+### Expected function
+
+\`\`\`go
 func CountAlpha(s string) int {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
+
 import (
 	"fmt"
 )
+
 func main() {
 	fmt.Println(CountAlpha("Hello world"))
 	fmt.Println(CountAlpha("H e l l o"))
 	fmt.Println(CountAlpha("H1e2l3l4o"))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run .
 10
 5
-5`
-},
-{
-  id: 8,
-  title: "count-character",
-  description: `write a function that takes a string and a character as arguments and returns the number of times the character appears in the string.
-if the character is not in the string return 0
-if the string is empty return 0
+5
+\`\`\``
+  },
+  {
+    id: 8,
+    title: "count-character",
+    description: `Write a function that takes a string and a character as arguments and returns the number of times the character appears in the string.
 
-Expected Function
+- If the character is not in the string return 0.
+- If the string is empty return 0.
+
+### Expected Function
+
+\`\`\`go
 func CountChar(str string, c rune) int {
     ...
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
+
 import (
 	"fmt"
 )
+
 func main() {
 	fmt.Println(CountChar("Hello World", 'l'))
 	fmt.Println(CountChar("5  balloons", '5'))
 	fmt.Println(CountChar("   ", ' '))
 	fmt.Println(CountChar("The 7 deadly sins", '7'))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run .
 3
 0
 3
-1`
-},
-{
-  id: 9,
-  title: "printif",
-  description: `Write a function that takes a string as an argument and returns the letter G followed by a newline \\n if the argument length is more or equal than 3, otherwise returns Invalid Input followed by a newline \\n.
-If it's an empty string return G followed by a newline \\n.
+1
+\`\`\``
+  },
+  {
+    id: 9,
+    title: "printif",
+    description: `Write a function that takes a string as an argument and returns the letter G followed by a newline \`\\n\` if the argument length is more or equal than 3, otherwise returns Invalid Input followed by a newline \`\\n\`.
 
-Expected function
+If it's an empty string return G followed by a newline \`\\n\`.
+
+### Expected function
+
+\`\`\`go
 func PrintIf(str string) string {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
+
 import (
 	"fmt"
 )
+
 func main() {
 	fmt.Print(PrintIf("abcdefz"))
 	fmt.Print(PrintIf("abc"))
 	fmt.Print(PrintIf(""))
 	fmt.Print(PrintIf("14"))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run . | cat -e
 G$
 G$
 G$
-Invalid Input$`
-},
-{
-  id: 10,
-  title: "printifnot",
-  description: `Write a function that takes a string and returns:
-"G\\n" if the string's length is less than 3 (including empty string).
-"Invalid Input\\n" otherwise.
+Invalid Input$
+\`\`\``
+  },
+  {
+    id: 10,
+    title: "printifnot",
+    description: `Write a function that takes a string and returns:
+- "G\\n" if the string's length is less than 3 (including empty string).
+- "Invalid Input\\n" otherwise.
 
-Expected function
+### Expected function
+
+\`\`\`go
 func PrintIfNot(str string) string {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
+
 import (
 	"fmt"
 )
+
 func main() {
 	fmt.Print(PrintIfNot("abcdefz"))
 	fmt.Print(PrintIfNot("abc"))
 	fmt.Print(PrintIfNot(""))
 	fmt.Print(PrintIfNot("14"))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run . | cat -e
 Invalid Input$
 Invalid Input$
 G$
-G$`
-},
-{
-  id: 11,
-  title: "rectperimeter",
-  description: `Write a function that takes two int's as arguments, representing the length of width and height of a rectangle and returning the perimeter of the rectangle.
+G$
+\`\`\``
+  },
+  {
+    id: 11,
+    title: "rectperimeter",
+    description: `Write a function that takes two int's as arguments, representing the length of width and height of a rectangle and returning the perimeter of the rectangle.
+
 If one of the arguments is negative it should return -1.
 
-Expected function
+### Expected function
+
+\`\`\`go
 func RectPerimeter(w, h int) int {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
+
 import (
 	"fmt"
 )
+
 func main() {
 	fmt.Println(RectPerimeter(10, 2))
 	fmt.Println(RectPerimeter(434343, 898989))
 	fmt.Println(RectPerimeter(10, -2))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run .
 24
 2666664
--1`
-},
-{
-  id: 12,
-  title: "retainfirsthalf",
-  description: `Write a function called RetainFirstHalf() that takes a string as an argument and returns the first half of this string.
-If the length of the string is odd, round it down.
-If the string is empty, return an empty string.
-If the string length is equal to one, return the string.
+-1
+\`\`\``
+  },
+  {
+    id: 12,
+    title: "retainfirsthalf",
+    description: `Write a function called \`RetainFirstHalf()\` that takes a string as an argument and returns the first half of this string.
 
-Expected function
+- If the length of the string is odd, round it down.
+- If the string is empty, return an empty string.
+- If the string length is equal to one, return the string.
+
+### Expected function
+
+\`\`\`go
 func RetainFirstHalf(str string) string {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
+
 import (
 	"fmt"
 )
+
 func main() {
 	fmt.Println(RetainFirstHalf("This is the 1st halfThis is the 2nd half"))
 	fmt.Println(RetainFirstHalf("A"))
 	fmt.Println(RetainFirstHalf(""))
 	fmt.Println(RetainFirstHalf("Hello World"))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run . | cat -e
 This is the 1st half$
 A$
 $
-Hello$`
-},
-{
-  id: 13,
-  title: "cameltosnakecase",
-  description: `Write a function that converts a string from camelCase to snake_case.
-If the string is empty, return an empty string.
-If the string is not camelCase, return the string unchanged.
-If the string is camelCase, return the snake_case version of the string.
+Hello$
+\`\`\``
+  },
+  {
+    id: 13,
+    title: "cameltosnakecase",
+    description: `Write a function that converts a string from camelCase to snake_case.
+
+- If the string is empty, return an empty string.
+- If the string is not camelCase, return the string unchanged.
+- If the string is camelCase, return the snake_case version of the string.
 
 For this exercise you need to know that camelCase has two different writing alternatives that will be accepted:
 - lowerCamelCase
@@ -297,17 +402,25 @@ Rules for writing in camelCase:
 - No two capitalized letters shall follow directly each other (CamelCAse).
 - Numbers or punctuation are not allowed in the word anywhere (camelCase1).
 
-Expected function
+### Expected function
+
+\`\`\`go
 func CamelToSnakeCase(s string) string {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
+
 import (
 	"fmt"
 )
+
 func main() {
 	fmt.Println(CamelToSnakeCase("HelloWorld"))
 	fmt.Println(CamelToSnakeCase("helloWorld"))
@@ -316,62 +429,85 @@ func main() {
 	fmt.Println(CamelToSnakeCase("camelToSnakeCase"))
 	fmt.Println(CamelToSnakeCase("hey2"))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run .
 Hello_World
 hello_World
 camel_Case
 CAMELtoSnackCASE
 camel_To_Snake_Case
-hey2`
-},
-{
-  id: 14,
-  title: "digitlen",
-  description: `Write a function DigitLen() that takes two integers as arguments and returns the times the first int can be divided by the second until it reaches zero.
-The second int must be between 2 and 36. If not, the function returns -1.
-If the first int is negative, reverse the sign and count the digits.
+hey2
+\`\`\``
+  },
+  {
+    id: 14,
+    title: "digitlen",
+    description: `Write a function \`DigitLen()\` that takes two integers as arguments and returns the times the first int can be divided by the second until it reaches zero.
 
-Expected function
+- The second int must be between 2 and 36. If not, the function returns -1.
+- If the first int is negative, reverse the sign and count the digits.
+
+### Expected function
+
+\`\`\`go
 func DigitLen(n, base int) int {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
+
 import (
 	"fmt"
 )
+
 func main() {
 	fmt.Println(DigitLen(100, 10))
 	fmt.Println(DigitLen(100, 2))
 	fmt.Println(DigitLen(-100, 16))
 	fmt.Println(DigitLen(100, -1))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run . | cat -e
 3$
 7$
 2$
--1$`
-},
-{
-  id: 15,
-  title: "firstword",
-  description: `Write a function that takes a string and return a string containing its first word, followed by a newline ('\\n').
+-1$
+\`\`\``
+  },
+  {
+    id: 15,
+    title: "firstword",
+    description: `Write a function that takes a string and return a string containing its first word, followed by a newline (\`'\\n'\`).
 
 - A word is a sequence of characters delimited by spaces or by the start/end of the argument.
 
-Expected Function
+### Expected Function
+
+\`\`\`go
 func FirstWord(s string) string {
     // ...
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible way to test your function:
+
+\`\`\`go
 package main
 
 import (
@@ -383,62 +519,86 @@ func main() {
 	fmt.Print(FirstWord(""))
 	fmt.Print(FirstWord("hello   .........  bye"))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run .
 hello
 
 hello
-$`
-},
-{
-  id: 16,
-  title: "fishandchips",
-  description: `Write a function called FishAndChips() that takes an int and returns a string.
-If the number is divisible by 2, print fish.
-If the number is divisible by 3, print chips.
-If the number is divisible by 2 and 3, print fish and chips.
-If the number is negative return error: number is negative.
-If the number is non divisible by 2 or 3 return error: non divisible.
+$
+\`\`\``
+  },
+  {
+    id: 16,
+    title: "fishandchips",
+    description: `Write a function called \`FishAndChips()\` that takes an int and returns a string.
 
-Expected function
+- If the number is divisible by 2, print fish.
+- If the number is divisible by 3, print chips.
+- If the number is divisible by 2 and 3, print fish and chips.
+- If the number is negative return error: number is negative.
+- If the number is non divisible by 2 or 3 return error: non divisible.
+
+### Expected function
+
+\`\`\`go
 func FishAndChips(n int) string {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
+
 import (
 	"fmt"
 )
+
 func main() {
 	fmt.Println(FishAndChips(4))
 	fmt.Println(FishAndChips(9))
 	fmt.Println(FishAndChips(6))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run . | cat -e
 fish$
 chips$
-fish and chips$`
-},
-{
-  id: 17,
-  title: "gcd",
-  description: `Write a function that takes two uint representing two strictly positive integers and returns their greatest common divisor.
-If any of the input numbers is 0, the function should return 0.
+fish and chips$
+\`\`\``
+  },
+  {
+    id: 17,
+    title: "gcd",
+    description: `Write a function that takes two uint representing two strictly positive integers and returns their greatest common divisor.
+
+- If any of the input numbers is 0, the function should return 0.
 
 In mathematics, the greatest common divisor (GCD) of two or more integers, which are not all zero, is the largest positive integer that divides each of the integers.
 
-Expected function
+### Expected function
+
+\`\`\`go
 func Gcd(a, b uint) uint {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
 
 import (
@@ -451,30 +611,40 @@ func main() {
 	fmt.Println(Gcd(14, 77))
 	fmt.Println(Gcd(17, 3))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run .
 2
 6
 7
-1`
-},
-{
-  id: 18,
-  title: "hashcode",
-  description: `Write a function called HashCode() that takes a string as an argument and returns a new hashed string.
+1
+\`\`\``
+  },
+  {
+    id: 18,
+    title: "hashcode",
+    description: `Write a function called \`HashCode()\` that takes a string as an argument and returns a new hashed string.
 
 - The hash equation is computed as follows:
-(ASCII of current character + size of the string) % 127, ensuring the result falls within the ASCII range of 0 to 127.
+\`(ASCII of current character + size of the string) % 127\`, ensuring the result falls within the ASCII range of 0 to 127.
 
 - If the resulting character is unprintable add 33 to it.
 
-Expected function
+### Expected function
+
+\`\`\`go
 func HashCode(dec string) string {
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
 
 import (
@@ -487,28 +657,38 @@ func main() {
 	fmt.Println(HashCode("BAC"))
 	fmt.Println(HashCode("Hello World"))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run .
 B
 CD
 EDF
-Spwwz+bz}wo`
-},
-{
-  id: 19,
-  title: "lastword",
-  description: `Write a function LastWord that takes a string and returns its last word followed by a \\n.
+Spwwz+bz}wo
+\`\`\``
+  },
+  {
+    id: 19,
+    title: "lastword",
+    description: `Write a function \`LastWord\` that takes a string and returns its last word followed by a \\n.
 
 - A word is a section of string delimited by spaces or by the start/end of the string.
 
-Expected function
+### Expected function
+
+\`\`\`go
 func LastWord(s string) string {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
 
 import (
@@ -520,27 +700,37 @@ func main() {
 	fmt.Print(LastWord(" lorem,ipsum "))
 	fmt.Print(LastWord(" "))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run . | cat -e
 not$
 lorem,ipsum$
 $
-$`
-},
- {
-  id: 20,
-  title: "repeatalpha",
-  description: `Write a function called RepeatAlpha that takes a string and displays it repeating each alphabetical character as many times as its alphabetical index.
+$
+\`\`\``
+  },
+  {
+    id: 20,
+    title: "repeatalpha",
+    description: `Write a function called \`RepeatAlpha\` that takes a string and displays it repeating each alphabetical character as many times as its alphabetical index.
 
 'a' becomes 'a', 'b' becomes 'bb', 'e' becomes 'eeeee', etc...
 
-Expected Function
+### Expected Function
+
+\`\`\`go
 func RepeatAlpha(s string) string {
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
 
 import (
@@ -553,38 +743,41 @@ func main() {
 	fmt.Println(RepeatAlpha(""))
 	fmt.Println(RepeatAlpha("abacadaba 01!"))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run . | cat -e
 abbccc$
 CCChhhhhhhhooooooooooooooouuuuuuuuuuuuuuuuuuuuummmmmmmmmmmmmiiiiiiiii.$
-$
-abbacccaddddabba 01!$
-$`
-},
-{
-  id: 21,
-  title: "searchreplace",
-  description: `Write a program that takes 3 arguments, the first argument is a string in which a letter (the 2nd argument) will be replaced by another one (the 3rd argument).
+$abbacccaddddabba 01!$$
+\`\`\``
+  },
+  {
+    id: 21,
+    title: "searchreplace",
+    description: `Write a program that takes 3 arguments, the first argument is a string in which a letter (the 2nd argument) will be replaced by another one (the 3rd argument).
 
 - If the number of arguments is different from 3, the program displays nothing.
-- If the second argument is not contained in the first one (the string) then the program rewrites the string followed by a newline ('\\n').
+- If the second argument is not contained in the first one (the string) then the program rewrites the string followed by a newline (\`'\\n'\`).
 
-Usage:
+### Usage
+
+\`\`\`console
 $ go run . "hella there" "a" "o"
 hello there
 $ go run . "hallo thara" "a" "e"
 hello there
 $ go run . "abcd" "z" "l"
 abcd
-$ go run . "something" "a" "o" "b" "c"
-$`
-},
-
-{
-  id: 22,
-  title: "cleanstr",
-  description: `Write a program that takes a string, and displays this string with exactly:
+$go run . "something" "a" "o" "b" "c"$
+\`\`\``
+  },
+  {
+    id: 22,
+    title: "cleanstr",
+    description: `Write a program that takes a string, and displays this string with exactly:
 - one space between words.
 - without spaces nor tabs at the beginning nor at the end.
 - with the result followed by a newline ("\\n").
@@ -593,50 +786,60 @@ A "word" is defined as a part of a string delimited either by spaces/tabs, or by
 
 If the number of arguments is not 1, or if there are no words to display, the program displays a newline("\\n").
 
-Usage:
+### Usage
+
+\`\`\`console
 $ go run . "you see it's easy to display the same thing" | cat -e
 you see it's easy to display the same thing$
 $ go run . " only    it's  harder   " | cat -e
 only it's harder$
-$ go run . " how funny" "Did you   hear Mathilde ?" | cat -e
-$
+$go run . " how funny" "Did you   hear Mathilde ?" | cat -e$
 $ go run . "" | cat -e
-$`
-},
-{
-  id: 23,
-  title: "expandstr",
-  description: `Write a program that takes a string and displays it with exactly three spaces between each word, with no spaces nor tabs at neither the beginning nor the end.
+$
+\`\`\``
+  },
+  {
+    id: 23,
+    title: "expandstr",
+    description: `Write a program that takes a string and displays it with exactly three spaces between each word, with no spaces nor tabs at neither the beginning nor the end.
 
-The string will be followed by a newline ('\\n').
+The string will be followed by a newline (\`'\\n'\`).
 
 A word, in this exercise, is a sequence of visible characters.
 
 If the number of arguments is not 1, or if there are no word, the program displays nothing.
 
-Usage:
+### Usage
+
+\`\`\`console
 $ go run . "you   see   it's   easy   to   display the   same   thing" | cat -e
 you   see   it's   easy   to   display   the   same   thing$
 $ go run . "   only  it's harder   " | cat -e
 only   it's   harder$
-$ go run . " how funny it is" "did you  hear, Mathilde ?" | cat -e
-$ go run . | cat -e
-$`
-},
-{
-  id: 24,
-  title: "findprevprime",
-  description: `Write a function that returns the first prime number that is equal or inferior to the int passed as parameter.
+$go run . " how funny it is" "did you  hear, Mathilde ?" | cat -e$ go run . | cat -e
+$
+\`\`\``
+  },
+  {
+    id: 24,
+    title: "findprevprime",
+    description: `Write a function that returns the first prime number that is equal or inferior to the int passed as parameter.
 
 If there are no primes inferior to the int passed as parameter the function should return 0.
 
-Expected function
+### Expected function
+
+\`\`\`go
 func FindPrevPrime(nb int) int {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
 
 import "fmt"
@@ -645,29 +848,39 @@ func main() {
 	fmt.Println(FindPrevPrime(5))
 	fmt.Println(FindPrevPrime(4))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run .
 5
-3`
-},
- {
-  id: 25,
-  title: "fromto",
-  description: `Write a function that takes two integers and returns a string showing the range of numbers from the first to the second.
+3
+\`\`\``
+  },
+  {
+    id: 25,
+    title: "fromto",
+    description: `Write a function that takes two integers and returns a string showing the range of numbers from the first to the second.
 
 - The numbers must be separated by a comma and a space.
 - If any of the arguments is bigger than 99 or less than 0, the function returns "Invalid" followed by a newline \\n.
 - Prepend a 0 to any number that is less than 10.
 - Add a new line \\n at the end of the string.
 
-Expected function
+### Expected function
+
+\`\`\`go
 func FromTo(from int, to int) string {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
 
 import (
@@ -680,29 +893,39 @@ func main() {
 	fmt.Print(FromTo(10, 10))
 	fmt.Print(FromTo(100, 10))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run . | cat -e
 01, 02, 03, 04, 05, 06, 07, 08, 09, 10$
 10, 09, 08, 07, 06, 05, 04, 03, 02, 01$
 10$
-Invalid$`
-},
-{
-  id: 26,
-  title: "iscapitalized",
-  description: `Write a function IsCapitalized() that takes a string as an argument and returns true if each word in the string begins with either an uppercase letter or a non-alphabetic character.
+Invalid$
+\`\`\``
+  },
+  {
+    id: 26,
+    title: "iscapitalized",
+    description: `Write a function \`IsCapitalized()\` that takes a string as an argument and returns true if each word in the string begins with either an uppercase letter or a non-alphabetic character.
 
 - If any of the words begin with a lowercase letter return false.
 - If the string is empty return false.
 
-Expected function
+### Expected function
+
+\`\`\`go
 func IsCapitalized(s string) bool {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
 
 import (
@@ -717,30 +940,40 @@ func main() {
 	fmt.Println(IsCapitalized("!!!!Whatsthis4"))
 	fmt.Println(IsCapitalized(""))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run .
 false
 true
 true
 true
 true
-false`
-},
-{
-  id: 27,
-  title: "itoa",
-  description: `Write a function that simulates the behavior of the Itoa function in Go. Itoa transforms a number represented as an int in a number represented as a string.
+false
+\`\`\``
+  },
+  {
+    id: 27,
+    title: "itoa",
+    description: `Write a function that simulates the behavior of the \`Itoa\` function in Go. Itoa transforms a number represented as an int in a number represented as a string.
 
 - For this exercise the handling of the signs + or - does have to be taken into account.
 
-Expected function
+### Expected function
+
+\`\`\`go
 func Itoa(n int) string {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
 
 import (
@@ -753,72 +986,95 @@ func main() {
     fmt.Println(Itoa(-1234))
     fmt.Println(Itoa(987654321))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run .
 12345
 0
 -1234
-987654321`
-},
-{
-  id: 28,
-  title: "printmemory",
-  description: `Write a function that takes (arr [10]byte), and displays the memory as in the example.
+987654321
+\`\`\``
+  },
+  {
+    id: 28,
+    title: "printmemory",
+    description: `Write a function that takes \`(arr [10]byte)\`, and displays the memory as in the example.
 
 After displaying the memory the function must display all the ASCII graphic characters. The non printable characters must be replaced by a dot.
 
 The ASCII graphic characters are any characters intended to be written, printed, or otherwise displayed in a form that can be read by humans.
 
-Expected function
+### Expected function
+
+\`\`\`go
 func PrintMemory(arr [10]byte) {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
 
 func main() {
 	PrintMemory([10]byte{'h', 'e', 'l', 'l', 'o', 16, 21, '*'})
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run . | cat -e
 68 65 6c 6c$
 6f 10 15 2a$
 00 00$
-hello..*..$`
-},
-{
-  id: 29,
-  title: "printrevcomb",
-  description: `Write a program that prints in descending order on a single line all unique combinations of three different digits so that the first digit is greater than the second and the second is greater than the third.
+hello..*..$
+\`\`\``
+  },
+  {
+    id: 29,
+    title: "printrevcomb",
+    description: `Write a program that prints in descending order on a single line all unique combinations of three different digits so that the first digit is greater than the second and the second is greater than the third.
 
 These combinations are separated by a comma and a space.
 
-Usage:
+### Usage
+
+\`\`\`console
 $ go run . | cat -e
 987, 986, 985, 984, 983, 982, 981, 980, 976, ..., 310, 210$
+\`\`\`
 
 Note: 999 or 000 are not valid. 789 is not valid because the first digit must be greater than the second.`
-},
-{
-  id: 30,
-  title: "thirdtimeisacharm",
-  description: `Write a function ThirdTimeIsACharm() that takes a string as an argument and returns another string with every third character.
+  },
+  {
+    id: 30,
+    title: "thirdtimeisacharm",
+    description: `Write a function \`ThirdTimeIsACharm()\` that takes a string as an argument and returns another string with every third character.
 
 - Return the output followed by a newline \\n.
 - If the string is empty, return a newline \\n.
 - If there is no third character, return a newline \\n.
 
-Expected function
+### Expected function
+
+\`\`\`go
 func ThirdTimeIsACharm(str string) string {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
 
 import (
@@ -831,29 +1087,39 @@ func main() {
 	fmt.Print(ThirdTimeIsACharm("a b c d e f"))
 	fmt.Print(ThirdTimeIsACharm("12"))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run . | cat -e
 369$
 $
 b e$
-$`
-},
-{
-  id: 31,
-  title: "weareunique",
-  description: `Write a function that takes two strings and returns the number of characters that are not included in both, without repeating characters.
+$
+\`\`\``
+  },
+  {
+    id: 31,
+    title: "weareunique",
+    description: `Write a function that takes two strings and returns the number of characters that are not included in both, without repeating characters.
 
 - If there is no unique characters return 0.
 - If both strings are empty return -1.
 
-Expected function
+### Expected function
+
+\`\`\`go
 func WeAreUnique(str1 , str2 string) int {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
 
 import (
@@ -865,27 +1131,37 @@ func main() {
 	fmt.Println(WeAreUnique("", ""))
 	fmt.Println(WeAreUnique("abc", "def"))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run .
 2
 -1
-6`
-},
-{
-  id: 32,
-  title: "zipstring",
-  description: `Write a function that takes a string and returns a new string that replaces every character with the number of duplicates and the character itself, deleting the extra duplications.
+6
+\`\`\``
+  },
+  {
+    id: 32,
+    title: "zipstring",
+    description: `Write a function that takes a string and returns a new string that replaces every character with the number of duplicates and the character itself, deleting the extra duplications.
 
 - The letters are from the latin alphabet list only. Any other character, symbols, shall not be tested.
 
-Expected function
+### Expected function
+
+\`\`\`go
 func ZipString(s string) string {
 
 }
+\`\`\`
 
-Usage
+### Usage
+
 Here is a possible program to test your function:
+
+\`\`\`go
 package main
 
 import (
@@ -897,21 +1173,27 @@ func main() {
 	fmt.Println(ZipString("Thee quuick browwn fox juumps over the laaazy dog"))
 	fmt.Println(ZipString("Helloo Therre!"))
 }
+\`\`\`
 
-Output:
+### Output
+
+\`\`\`console
 $ go run .
 1Y1o3u1n1g1F1e4l1a1s
 1T1h2e1 1q2u1i1c1k1 1b1r1o2w1n1 1f1o1x1 1j2u1m1p1s1 1o1v1e1r1 1t1h1e1 1l3a1z1y1 1d1o1g
-1H1e2l2o1 1T1h1e2r1e1!`
-},
- {
-  id: 33,
-  title: "addprimesum",
-  description: `Write a program that takes a positive integer as argument and displays the sum of all prime numbers inferior or equal to it followed by a newline ('\\n').
+1H1e2l2o1 1T1h1e2r1e1!
+\`\`\``
+  },
+  {
+    id: 33,
+    title: "addprimesum",
+    description: `Write a program that takes a positive integer as argument and displays the sum of all prime numbers inferior or equal to it followed by a newline (\`'\\n'\`).
 
 - If the number of arguments is different from 1, or if the argument is not a positive number, the program displays 0 followed by a newline.
 
-Usage:
+### Usage
+
+\`\`\`console
 $ go run . 5
 10
 $ go run . 7
@@ -923,20 +1205,20 @@ $ go run . 0
 $ go run .
 0
 $ go run . 5 7
-0`
-},
-{
-  id: 34,
-  title: "canjump",
-  description: `## Can Jump
-
-Given an array of non-negative integers representing the number of steps you can take forward from each position, implement the function CanJump() which takes a slice of unsigned integers []uint as input and returns a boolean value. This function should determine if it's possible to reach and stay at the last index of the array starting from the first index, based on the steps you need to advance. Be aware that:
+0
+\`\`\``
+  },
+  {
+    id: 34,
+    title: "canjump",
+    description: `
+Given an array of non-negative integers representing the number of steps you can take forward from each position, implement the function CanJump() which takes a slice of unsigned integers \`[]uint\` as input and returns a boolean value. This function should determine if it's possible to reach and stay at the last index of the array starting from the first index, based on the steps you need to advance. Be aware that:
 
 - Each value represents the exact number of steps you must take forward from that position.
 - The function should return true if it's possible to reach and stay at the last index without stepping out of the array, and false otherwise.
 - If the input has only one element, that is the last position in the array so the function will return true but if the array is empty it returns false.
 
-Let's take the example array input := []uint{2, 3, 1, 1, 4}.
+Let's take the example array \`input := []uint{2, 3, 1, 1, 4}\`.
 
 \`\`\`console
 Position: 0  1  2  3  4
@@ -1001,12 +1283,11 @@ false
 true
 $
 \`\`\``
-},
-{
-  id: 35,
-  title: "chunk",
-  description: `## chunk
-
+  },
+  {
+    id: 35,
+    title: "chunk",
+    description: `
 ### Instructions
 
 Write a function called \`Chunk\` that receives as parameters a slice, \`slice []int\`, and a number \`size int\`. The goal of this function is to chunk a slice into many sub slices where each sub slice has the length of \`size\`.
@@ -1048,12 +1329,11 @@ $ go run .
 [[0 1 2 3] [4 5 6 7]]
 $
 \`\`\``
-},
-{
-  id: 36,
-  title: "concatalternate",
-  description: `## concatalternate
-
+  },
+  {
+    id: 36,
+    title: "concatalternate",
+    description: `
 ### Instructions
 
 Write a function \`ConcatAlternate()\` that receives two slices of an \`int\` as arguments and returns a new slice with the result of the alternated values of each slice.
@@ -1099,12 +1379,11 @@ $ go run .
 [1 2 3]
 $
 \`\`\``
-},
-{
-  id: 37,
-  title: "concatslice",
-  description: `## concatslice
-
+  },
+  {
+    id: 37,
+    title: "concatslice",
+    description: `
 ### Instructions
 
 Write a function \`ConcatSlice()\` that takes two slices of integers as arguments and returns the concatenation of the two slices.
@@ -1144,12 +1423,11 @@ $ go run .
 [1 2 3]
 $
 \`\`\``
-},
-{
-  id: 38,
-  title: "fprime",
-  description: `## fprime
-
+  },
+  {
+    id: 38,
+    title: "fprime",
+    description: `
 ### Instructions
 
 Write a program that takes a positive \`int\` and displays its prime factors, followed by a newline (\`'\\n'\`).
@@ -1171,17 +1449,14 @@ $ go run . 804577
 804577
 $ go run . 42
 2*3*7
-$ go run . a
-$ go run . 0
-$ go run . 1
-$
+$go run . a$ go run . 0
+$go run . 1$
 \`\`\``
-},
-{
-  id: 39,
-  title: "hiddenp",
-  description: `## hiddenp
-
+  },
+  {
+    id: 39,
+    title: "hiddenp",
+    description: `
 ### Instructions
 
 Write a program named \`hiddenp\` that takes two \`strings\` as arguments. The program should check if the first string \`s1\` is hidden in the second \`s2\`.
@@ -1206,12 +1481,11 @@ $ go run . "DD" "DABC" | cat -e
 $ go run .
 $
 \`\`\``
-},
-{
-  id: 40,
-  title: "inter",
-  description: `## inter
-
+  },
+  {
+    id: 40,
+    title: "inter",
+    description: `
 ### Instructions
 
 Write a program that takes two \`string\` and displays, without doubles, the characters that appear in both \`string\`, in the order they appear in the first one.
@@ -1229,12 +1503,11 @@ $ go run . ddf6vewg64f  twthgdwthdwfteewhrtag6h4ffdhsd
 df6ewg4
 $
 \`\`\``
-},
-{
-  id: 41,
-  title: "reversestrcap",
-  description: `## reversestrcap
-
+  },
+  {
+    id: 41,
+    title: "reversestrcap",
+    description: `
 ### Instructions
 
 Write a program that takes one or more arguments and that, for each argument, puts the last letter of each word in uppercase and the rest in lowercase. It displays the result followed by a newline ('\\n').
@@ -1248,17 +1521,14 @@ $ go run . "First SMALL TesT" | cat -e
 firsT smalL tesT$
 $ go run . "SEconD Test IS a LItTLE EasIEr" "bEwaRe IT'S NoT HARd WhEN " " Go a dernier 0123456789 for the road e" | cat -e
 seconD tesT iS A littlE easieR$
-bewarE it'S noT harD wheN $
- gO A dernieR 0123456789 foR thE roaD E$
-$ go run .
+bewarE it'S noT harD wheN $ gO A dernieR 0123456789 foR thE roaD E$$ go run .
 $
 \`\`\``
-},
-{
-  id: 42,
-  title: "saveandmiss",
-  description: `## saveandmiss
-
+  },
+  {
+    id: 42,
+    title: "saveandmiss",
+    description: `
 ### Instructions
 
 Write a function called \`SaveAndMiss()\` that takes a \`string\` and an \`int\` as an argument. The function should move through the \`string\` in sets determined by the \`int\`, saving the first set, omitting the second, saving the third, and so on, in a 'save' and 'miss' fashion until the end of the \`string\` is reached. Return a \`string\` containing the saved characters.
@@ -1305,12 +1575,11 @@ hello you all ! $
 what is your name?$
 go Exercise Save and Miss$
 \`\`\``
-},
-{
-  id: 43,
-  title: "union",
-  description: `## union
-
+  },
+  {
+    id: 43,
+    title: "union",
+    description: `
 ### Instructions
 
 Write a program that takes two \`string\` and displays, without doubles, the characters that appear in either one of the \`string\`.
@@ -1331,17 +1600,15 @@ $
 $ go run . rien "cette phrase ne cache rien" | cat -e
 rienct phas$
 $
-$ go run . | cat -e
-$
+$go run . | cat -e$
 $ go run . rien | cat -e
 $
 \`\`\``
-},
-{
-  id: 44,
-  title: "wdmatch",
-  description: `## wdmatch
-
+  },
+  {
+    id: 44,
+    title: "wdmatch",
+    description: `
 ### Instructions
 
 Write a program that takes two \`string\` and checks whether it is possible to write the first \`string\` with characters from the second \`string\`. This rewrite must respect the order in which these characters appear in the second \`string\`.
@@ -1357,19 +1624,17 @@ $ go run . 123 123
 123
 $ go run . faya fgvvfdxcacpolhyghbreda
 faya
-$ go run . faya fgvvfdxcacpolhyghbred
-$ go run . error rrerrrfiiljdfxjyuifrrvcoojh
+$go run . faya fgvvfdxcacpolhyghbred$ go run . error rrerrrfiiljdfxjyuifrrvcoojh
 $ go run . "quarante deux" "qfqfsudf arzgsayns tsregfdgs sjytdekuoixq "
 quarante deux
 $ go run .
 $
 \`\`\``
-},
-{
-  id: 45,
-  title: "fifthandskip",
-  description: `## fifthandskip
-
+  },
+  {
+    id: 45,
+    title: "fifthandskip",
+    description: `
 ### Instructions
 
 Write a function \`FifthAndSkip()\` that takes a \`string\` and returns another \`string\`. The function separates every five characters of the \`string\` with a space and removes the sixth one.
@@ -1412,12 +1677,11 @@ abcde ghijk mnopq stuwx z$
 Thisi ashor sente ce$
 Invalid Input$
 \`\`\``
-},
-{
-  id: 46,
-  title: "notdecimal",
-  description: `## notdecimal
-
+  },
+  {
+    id: 46,
+    title: "notdecimal",
+    description: `
 ### Instructions
 
 Write a function called \`NotDecimal()\` that takes as an argument a \`string\` in form of a float number with the decimal point and returns a string converted to \`int\` without the decimal point (you will have to multiply it by 10^n to remove the \`.\`).
@@ -1470,12 +1734,11 @@ $
 -19525856$
 1952$
 \`\`\``
-},
-{
-  id: 47,
-  title: "revconcatalternate",
-  description: `## revconcatalternate
-
+  },
+  {
+    id: 47,
+    title: "revconcatalternate",
+    description: `
 ### Instructions
 
 Write a function \`RevConcatAlternate()\` that receives two slices of \`int\` as arguments and returns a new slice with alternated values of each slice in reverse order.
@@ -1523,12 +1786,11 @@ $ go run .
 [3 2 1]
 $
 \`\`\``
-},
-{
-  id: 48,
-  title: "slice",
-  description: `## slice
-
+  },
+  {
+    id: 48,
+    title: "slice",
+    description: `
 ### Instructions
 
 The function receives a slice of strings and one or more integers, and returns a slice of strings. The returned slice is part of the received one but cut from the position indicated in the first int, until the position indicated by the second int.
@@ -1576,12 +1838,11 @@ $ go run .
 []string{"package"}
 []string(nil)
 \`\`\``
-},
-{
-  id: 49,
-  title: "findpairs",
-  description: `## Find Pairs
-
+  },
+  {
+    id: 49,
+    title: "findpairs",
+    description: `
 ### Instructions
 
 Write a program that finds all pairs of elements in an integer array that sum up to a given target value. The program should output a list of pairs, each representing the indices of the elements that form the pair.
@@ -1618,12 +1879,11 @@ $ go run . "1, 2, 3, 4" "5"
 Invalid input.
 $
 \`\`\``
-},
-{
-  id: 50,
-  title: "revwstr",
-  description: `## revwstr
-
+  },
+  {
+    id: 50,
+    title: "revwstr",
+    description: `
 ### Instructions
 
 Write a program that takes a \`string\` as a parameter, and prints its words in reverse, followed by a newline.
@@ -1643,16 +1903,14 @@ $ go run . "abcdefghijklm"
 abcdefghijklm
 $ go run . "he stared at the mountain"
 mountain the at stared he
-$ go run . "" | cat-e
-$
+$go run . "" | cat-e$
 $
 \`\`\``
-},
-{
-  id: 51,
-  title: "rostring",
-  description: `## rostring
-
+  },
+  {
+    id: 51,
+    title: "rostring",
+    description: `
 ### Instructions
 
 Write a program that takes a \`string\` and displays this \`string\` after rotating it one word to the left.
@@ -1674,16 +1932,14 @@ $ go run . "Let there      be light"
 there be light Let
 $ go run . "      AkjhZ zLKIJz , 23y"
 zLKIJz , 23y AkjhZ
-$ go run . | cat -e
-$
+$go run . | cat -e$
 $
 \`\`\``
-},
-{
-  id: 52,
-  title: "wordflip",
-  description: `## wordflip
-
+  },
+  {
+    id: 52,
+    title: "wordflip",
+    description: `
 ### Instructions
 
 Write a function \`WordFlip()\` that takes a \`string\` as input and returns it in reverse order.
@@ -1728,12 +1984,11 @@ Invalid Output$
 $
 you! of all hello$
 \`\`\``
-},
-{
-  id: 53,
-  title: "itoabase",
-  description: `## itoabase
-
+  },
+  {
+    id: 53,
+    title: "itoabase",
+    description: `
 ### Instructions
 
 Write a function that:
@@ -1758,18 +2013,17 @@ func ItoaBase(value, base int) string {
 
 }
 \`\`\``
-},
-{
-  id: 54,
-  title: "options",
-  description: `## options
-
+  },
+  {
+    id: 54,
+    title: "options",
+    description: `
 ### Instructions
 
 Write a program that takes an undefined number of arguments which could be considered as \`options\` and writes on the standard output a representation of those \`options\` as groups of \`bytes\` followed by a newline (\`'\\n'\`).
 
 - An \`option\` is an argument that begins with a \`-\` and that can have multiple characters which could be :
-  -abcdefghijklmnopqrstuvwxyz
+  - abcdefghijklmnopqrstuvwxyz
 
 - All \`options\` are stocked in a single \`int\` and each \`options\` represents a bit of that \`int\`, and should be stocked like this :
 
@@ -1799,12 +2053,11 @@ $ go run . -zh | cat -e
 00000010 00000000 00000000 10000000$
 $
 \`\`\``
-},
-{
-  id: 55,
-  title: "piglatin",
-  description: `## piglatin
-
+  },
+  {
+    id: 55,
+    title: "piglatin",
+    description: `
 ### Instructions
 
 Write a **program** that transforms a string passed as argument in its \`Pig Latin\` version.
@@ -1830,15 +2083,13 @@ $ go run . crunch | cat -e
 unchcray$
 $ go run . crnch | cat -e
 No vowels$
-$ go run . something else | cat -e
-$
+$go run . something else | cat -e$
 \`\`\``
-},
-{
-  id: 56,
-  title: "romannumbers",
-  description: `## romannumbers
-
+  },
+  {
+    id: 56,
+    title: "romannumbers",
+    description: `
 ### Instructions
 
 Write a program called \`rn\`. The objective is to convert a number, given as an argument, into a roman number and print it with its roman number calculation.
@@ -1890,12 +2141,11 @@ $ go run . 4000
 ERROR: cannot convert to roman digit
 $
 \`\`\``
-},
-{
-  id: 57,
-  title: "brackets",
-  description: `## brackets
-
+  },
+  {
+    id: 57,
+    title: "brackets",
+    description: `
 ### Instructions
 
 Write a program that takes an undefined number of \`string\` in arguments. For each argument, if the expression is correctly bracketed, the program prints on the standard output \`OK\` followed by a newline (\`'\\n'\`), otherwise it prints \`Error\` followed by a newline.
@@ -1919,12 +2169,11 @@ OK$
 $ go run .
 $
 \`\`\``
-},
-{
-  id: 58,
-  title: "rpncalc",
-  description: `## rpncalc
-
+  },
+  {
+    id: 58,
+    title: "rpncalc",
+    description: `
 ### Instructions
 
 Write a program that takes a \`string\` which contains an equation written in
@@ -1959,12 +2208,11 @@ $ go run . "     1      3 * 2 -" | cat -e
 $ go run . "     1      3 * ksd 2 -" | cat -e
 Error$
 \`\`\``
-},
-{
-  id: 59,
-  title: "brainfuck",
-  description: `## brainfuck
-
+  },
+  {
+    id: 59,
+    title: "brainfuck",
+    description: `
 ### Instructions
 
 Write a \`Brainfuck\` interpreter program.
@@ -1996,12 +2244,11 @@ abc$
 $ go run .
 $
 \`\`\``
-},
-{
-  id: 60,
-  title: "grouping",
-  description: `## grouping
-
+  },
+  {
+    id: 60,
+    title: "grouping",
+    description: `
 ### Instructions
 
 Write a program that receives two strings and replicates the use of brackets in regular expressions. Brackets in regular expressions returns the words that contain the expression inside of it.
@@ -2019,7 +2266,7 @@ $ go run . "(a)" "I'm heavy, jumpsuit is on steady, Lighter when I'm lower, high
 1: heavy
 2: steady
 3: heavy
-$ go run . "(e|n)" "I currently have 4 windows opened up… and I don’t know why."
+$ go run . "(e|n)" "I currently have 4 windows opened upтАж and I donтАЩt know why."
 1: currently
 2: currently
 3: have
@@ -2027,14 +2274,13 @@ $ go run . "(e|n)" "I currently have 4 windows opened up… and I don’t know w
 5: opened
 6: opened
 7: and
-8: don’t
+8: donтАЩt
 9: know
 $ go run . "(hi)" "He swore he just saw his sushi move."
 1: his
 2: sushi
-$ go run . "(s)" ""
-$ go run . "i" "Something in the air"
+$go run . "(s)" ""$ go run . "i" "Something in the air"
 $
 \`\`\``
-},
+  },
 ];

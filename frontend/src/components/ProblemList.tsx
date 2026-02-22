@@ -1,6 +1,12 @@
-// src/components/ProblemList.tsx
+
 import React from 'react';
-import { Problem } from '../data/problems';
+
+// Local Problem type to avoid relying on data module during incremental restores
+interface Problem {
+  id: number;
+  title: string;
+  description: string;
+}
 
 interface ProblemListProps {
   problems: Problem[];
@@ -11,7 +17,7 @@ interface ProblemListProps {
 const ProblemList: React.FC<ProblemListProps> = ({ problems, selectedId, onSelect }) => {
   return (
     <div className="problem-list">
-      {problems.map((p) => (
+      {problems.map((p: Problem) => (
         <div
           key={p.id}
           className={`problem-item ${p.id === selectedId ? 'active' : ''}`}

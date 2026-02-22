@@ -1,62 +1,109 @@
 import React, { useState } from "react";
-import MonacoEditor from "@monaco-editor/react";
+import MonacoEditor, { Monaco } from "@monaco-editor/react";
 
-export default function Editor({ problemId, starterCode, onResult }: any) {
-  const [code, setCode] = useState(starterCode);
-  const [isLoading, setIsLoading] = useState(false);
+interface EditorProps {
+  problemId: number;
+  starterCode: string;
+  onResult: (res: any) => void;
+}
+
+export default function Editor({ problemId, starterCode, onResult }: EditorProps) {
+  const initialCode = starterCode && starterCode.trim() !== "" ? starterCode : "// Your code here";
+  const [code, setCode] = useState(initialCode);
+  const [loadingAction, setLoadingAction] = useState<"run" | "submit" | null>(null);
+
+  const editorOptions: any = {
+    fontSize: 14,
+    fontFamily: "'JetBrains Mono', 'Consolas', monospace",
+    minimap: { enabled: false },
+    automaticLayout: true,
+    scrollBeyondLastLine: false,
+    padding: { top: 16, bottom: 16 },
+    renderLineHighlight: "none",
+    lightbulb: { enabled: false },
+    glyphMargin: false,
+    folding: false,
+    lineDecorationsWidth: 16,
+    lineNumbersMinChars: 3,
+    quickSuggestions: false,
+    suggestOnTriggerCharacters: false,
+    parameterHints: { enabled: false },
+    acceptSuggestionOnEnter: "off",
+    tabCompletion: "off",
+    wordBasedSuggestions: "off",
+    hover: { enabled: false },
+    contextmenu: false,
+  };
+
+  const handleEditorWillMount = (monaco: Monaco) => {
+    monaco.editor.defineTheme("custom-checkpoint-theme", {
+      base: "vs-dark",
+      inherit: true,
+      rules: [{ token: "", foreground: "ddd9e4" }],
+      colors: {
+        "editor.background": "#201f23",
+        "editorGutter.background": "#201f23",
+        "editorLineNumber.foreground": "#a7a0b5",
+        "editor.lineHighlightBackground": "#2d2c33",
+        "editorCursor.foreground": "#d8d2e3",
+      },
+    });
+  };
 
   const handleAction = async (type: "run" | "submit") => {
-    if (isLoading) return;
-
-    // --- УДАЛИЛИ ВЕСЬ БЛОК ПРОВЕРКИ ИМПОРТОВ ОТСЮДА --- 
-    // Мы доверяем серверу (runner.go) проверку безопасности.
-    
-    setIsLoading(true);
-
+    if (loadingAction) return;
+    setLoadingAction(type);
     try {
       const response = await fetch("http://localhost:8080/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ problemId, code, mode: type }),
       });
-
       const data = await response.json();
-
       setTimeout(() => {
         onResult(data);
-        setIsLoading(false);
-      }, 600);
-
+        setLoadingAction(null);
+      }, 500);
     } catch (error) {
-      onResult({ status: "Error", output: "Server error (Check console)" });
-      setIsLoading(false);
+      onResult({ status: "Error", output: "Failed to connect to server." });
+      setLoadingAction(null);
     }
   };
 
-// Editor.tsx
   return (
-    <div className="editor-wrapper" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <div className="editor-frame" style={{ flex: 1, minHeight: '300px', position: 'relative' }}>
+    <div className="editor-inner-flex">
+      <div className="monaco-frame">
         <MonacoEditor
           height="100%"
           language="go"
-          theme="vs-dark"
+          theme="custom-checkpoint-theme"
           value={code}
           onChange={(val) => setCode(val || "")}
-          options={{ 
-            fontSize: 14, 
-            minimap: { enabled: false },
-            automaticLayout: true, // Это критично
-          }}
+          options={editorOptions}
+          beforeMount={handleEditorWillMount}
         />
       </div>
-      <div className="button-group" style={{ flexShrink: 0, height: '60px' }}>
-        <button className="btn-run" onClick={() => handleAction("run")} disabled={isLoading}>
-          {isLoading ? <div className="spinner"></div> : "Run"}
-        </button>
-        <button className="btn-submit" onClick={() => handleAction("submit")} disabled={isLoading}>
-          Submit
-        </button>
+
+      <div className="editor-controls-panel">
+        {/* Пустой div слева для flex-расположения кнопок справа, или можно убрать */}
+        <div className="controls-left-label"></div> 
+        
+        <div className="controls-buttons">
+          <button
+            className="btn-action-minimal"
+            onClick={() => handleAction("run")}
+            disabled={loadingAction !== null}
+          >
+            {loadingAction === "run" ? <div className="spinner-small"></div> : "Run"}
+          </button>
+          <button
+            className="btn-action-minimal primary"
+            onClick={() => handleAction("submit")}
+            disabled={loadingAction !== null}
+          >
+            {loadingAction === "submit" ? <div className="spinner-small"></div> : "Submit"}
+          </button>
+        </div>
       </div>
     </div>
   );

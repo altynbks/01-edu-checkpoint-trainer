@@ -185,8 +185,8 @@ var Problems = map[int]Problem{
 		ID:       22,
 		Function: "main",
 		Tests: []Test{
-			{Call: "you see it's easy to display the same thing", Expected: "you see it's easy to display the same thing\n"},
-			{Call: " only    it's  harder   ", Expected: "only it's harder\n"},
+			{Call: `"you see it's easy to display the same thing"`, Expected: "you see it's easy to display the same thing\n"},
+			{Call: `" only    it's  harder   "`, Expected: "only it's harder\n"},
 			{Call: "", Expected: "\n"},
 		},
 	},
@@ -339,7 +339,7 @@ var Problems = map[int]Problem{
 		Tests: []Test{
 			{Call: `Chunk([]int{0, 1, 2, 3, 4, 5, 6, 7}, 3)`, Expected: "[[0 1 2] [3 4 5] [6 7]]\n"},
 			{Call: `Chunk([]int{0, 1, 2, 3, 4, 5, 6, 7}, 0)`, Expected: "\n"},
-			{Call: `Chunk([]int{}, 10)`, Expected: "[]\n"},
+			{Call: `Chunk([]int{}, 10)`, Expected: "[[]]\n"},
 			{Call: `Chunk([]int{0, 1, 2, 3, 4, 5, 6, 7}, 5)`, Expected: "[[0 1 2 3 4] [5 6 7]]\n"},
 		},
 	},
@@ -360,9 +360,11 @@ var Problems = map[int]Problem{
 		IsVoid:   false,
 		Tests: []Test{
 			{Call: `ConcatSlice([]int{1, 2, 3}, []int{4, 5, 6})`, Expected: "[1 2 3 4 5 6]\n"},
-			{Call: `ConcatSlice([]int{}, []int{4, 5, 6, 7, 8, 9})`, Expected: "[4 5 6 7 8 9]\n"},
-			{Call: `ConcatSlice([]int{1, 2, 3}, []int{})`, Expected: "[1 2 3]\n"},
-			{Call: `ConcatSlice([]int{1, 2}, []int{3})`, Expected: "[1 2 3]\n"},
+			{Call: `ConcatSlice([]int{}, []int{-10, 0, 2})`, Expected: "[-10 0 2]\n"},
+			{Call: `ConcatSlice([]int{-10, 0, 2}, []int{})`, Expected: "[-10 0 2]\n"},
+			{Call: `ConcatSlice([]int{}, []int{})`, Expected: "[]\n"},
+			{Call: `ConcatSlice([]int{1, 2, 3}, []int{4, 5, 6, 3, 4, 5, 6})`, Expected: "[1 2 3 4 5 6 3 4 5 6]\n"},
+			{Call: `ConcatSlice([]int{0, 0, 0}, []int{0, 0, 0})`, Expected: "[0 0 0 0 0 0]\n"},
 		},
 	},
 	38: {
@@ -389,25 +391,45 @@ var Problems = map[int]Problem{
 		},
 	},
 	40: {
-		ID:       30,
+		ID:       40,
 		Function: "main",
+		IsVoid:   true,
 		Tests: []Test{
-			{Call: `"padinton" "paqefwtdjetyiytjneytjoeyjnejeyj"`, Expected: "padinto\n"},
-			{Call: `"ddf6vewg64f" "twthgdwthdwfteewhrtag6h4ffdhs"`, Expected: "df6ewg4\n"},
-			{Call: `"abc" "def"`, Expected: "\n"},
-			{Call: `"rencontres" "votre"`, Expected: "rote\n"},
+			{Call: "padinton paqefwtdjetyiytjneytjoeyjnejeyj", Expected: "padinto\n"},
+			{Call: "ddf6vewg64f twthgdwthdwfteewhrtag6h4ffdhsd", Expected: "df6ewg4\n"},
+			{Call: "abcdefghij efghijlmnopq", Expected: "efghij\n"},
+			{Call: "123456 456789", Expected: "456\n"},
+			{Call: "1 1", Expected: "1\n"},
+			{Call: "1 2", Expected: "\n"},
+			{Call: "onlyoneargument", Expected: ""},
+			{Call: "one two three", Expected: ""},
+			{Call: "", Expected: ""},
+			{Call: "zY987654321ab 0123456789zY", Expected: "zY987654321\n"},
 		},
 	},
 	41: {
 		ID:       41,
 		Function: "main",
 		Tests: []Test{
-			{Call: `"First SMALL TesT"`, Expected: "firsT smalL tesT\n"},
-			{Call: `"SEconD Test IS a LItTLE EasIEr" "Go"`, Expected: "seconD tesT iS A littlE easieR\ngO\n"},
-			{Call: `"bEwaRe IT'S NoT HARd WhEN "`, Expected: "bewarE it'S noT harD wheN \n"},
-			{Call: `"123456789 for the road e"`, Expected: "123456789 foR thE roaD E\n"},
+			{
+				Call:     "First SMALL TesT",
+				Expected: "firsT\nsmalL\ntesT\n",
+			},
+			{
+				Call:     `"SEconD Test IS a LItTLE EasIEr" "Go"`,
+				Expected: "seconD\ntesT\niS\nA\nlittlE\neasieR\ngO\n",
+			},
+			{
+				Call:     `"bEwaRe IT'S NoT HARd WhEN"`,
+				Expected: "bewarE\nit'S\nnoT\nharD\nwheN\n",
+			},
+			{
+				Call:     `"123456789 for the road e"`,
+				Expected: "123456789\nfoR\nthE\nroaD\nE\n",
+			},
 		},
 	},
+
 	42: {
 		ID:       42,
 		Function: "SaveAndMiss",
@@ -435,12 +457,15 @@ var Problems = map[int]Problem{
 		ID:       44,
 		Function: "main",
 		Tests: []Test{
-			{Call: `123 123`, Expected: "123\n"},
-			{Call: `faya fgvvfdxcacpolhyghbredafaya`, Expected: "faya\n"},
-			{Call: `faya fgvvfdxcacpolhyghbred`, Expected: ""},
-			{Call: `error rrerrrfiiljdfxjyuifrrvcoojh`, Expected: "error\n"},
-			{Call: `"quarante deux" "qfqfsudf arzgsayns tsregfdgs sjytdekuoixq "`, Expected: "quarante deux\n"},
-			{Call: `abs abc`, Expected: ""},
+			{Call: `" "`, Expected: ""},
+			{Call: `"123" "123"`, Expected: "123\n"},
+			{Call: `"abc" "abc"`, Expected: "abc\n"},
+			{Call: `"ac" "abc"`, Expected: "ac\n"},
+			{Call: `"13" "123"`, Expected: "13\n"},
+			{Call: `"faya" "fgvvfdxcacpolhyghbreda"`, Expected: "faya\n"},
+			{Call: `"faya" "fgvvfdxcacpolhyghbred"`, Expected: ""},
+			{Call: `"error" "rrerrrfiiljdfxjyuifrrvcoojh"`, Expected: ""},
+			{Call: `"error" "rrerrrfiiljdfxjyuifrrvcoojrh"`, Expected: "error\n"},
 		},
 	},
 	45: {
@@ -485,11 +510,11 @@ var Problems = map[int]Problem{
 		Function: "Slice",
 		IsVoid:   false,
 		Tests: []Test{
-			{Call: `Slice([]string{"a", "b", "c", "d", "e"}, 1)`, Expected: "[]string{\"b\", \"c\", \"d\", \"e\"}\n"},
-			{Call: `Slice([]string{"a", "b", "c", "d", "e"}, 2, 4)`, Expected: "[]string{\"c\", \"d\"}\n"},
-			{Call: `Slice([]string{"a", "b", "c", "d", "e"}, -3)`, Expected: "[]string{\"c\", \"d\", \"e\"}\n"},
-			{Call: `Slice([]string{"a", "b", "c", "d", "e"}, -2, -1)`, Expected: "[]string{\"d\"}\n"},
-			{Call: `Slice([]string{"a", "b", "c", "d", "e"}, 2, 0)`, Expected: "[]string(nil)\n"},
+			{Call: `Slice([]string{"a", "b", "c", "d", "e"}, 1)`, Expected: "[b c d e]\n"},
+			{Call: `Slice([]string{"a", "b", "c", "d", "e"}, 2, 4)`, Expected: "[c d]\n"},
+			{Call: `Slice([]string{"a", "b", "c", "d", "e"}, -3)`, Expected: "[c d e]\n"},
+			{Call: `Slice([]string{"a", "b", "c", "d", "e"}, -2, -1)`, Expected: "[d]\n"},
+			{Call: `Slice([]string{"a", "b", "c", "d", "e"}, 2, 0)`, Expected: "[]\n"},
 		},
 	},
 	49: {
@@ -535,6 +560,15 @@ var Problems = map[int]Problem{
 			{Call: `WordFlip("")`, Expected: "Invalid Output\n"},
 			{Call: `WordFlip("     ")`, Expected: "Invalid Output\n"},
 			{Call: `WordFlip(" hello  all  of  you! ")`, Expected: "you! of all hello\n"},
+			{Call: `WordFlip(" Bleach ")`, Expected: "Bleach\n"},
+			{Call: `WordFlip(" Attack on Titan")`, Expected: "Titan on Attack\n"},
+			{Call: `WordFlip("Spy X Family")`, Expected: "Family X Spy\n"},
+			{Call: `WordFlip("Z")`, Expected: "Z\n"},
+			{Call: `WordFlip("email123@live.fr")`, Expected: "email123@live.fr\n"},
+			{Call: `WordFlip("write  ==> 45m$")`, Expected: "45m$ ==> write\n"},
+			{Call: `WordFlip("-552")`, Expected: "-552\n"},
+			{Call: `WordFlip("w58tw7474abc")`, Expected: "w58tw7474abc\n"},
+			{Call: `WordFlip("fifa world cup 2022")`, Expected: "2022 cup world fifa\n"},
 		},
 	},
 	53: {
@@ -589,11 +623,24 @@ var Problems = map[int]Problem{
 		ID:       57,
 		Function: "main",
 		Tests: []Test{
+			// $ go run . '(johndoe)' | cat -e -> OK$
 			{Call: `"(johndoe)"`, Expected: "OK\n"},
+
+			// $ go run . '([)]' | cat -e -> Error$
 			{Call: `"([)]"`, Expected: "Error\n"},
+
+			// $ go run . '' '{[(0 + 0)(1 + 1)](3*(-1)){()}}' | cat -e -> OK$OK$
+			// Здесь два аргумента: пустая строка и блок со скобками
 			{Call: `"" "{[(0 + 0)(1 + 1)](3*(-1)){()}}"`, Expected: "OK\nOK\n"},
+
+			// $ go run . '())' | cat -e -> Error$
 			{Call: `"())"`, Expected: "Error\n"},
+
+			// $ go run . ')(' | cat -e -> Error$
 			{Call: `")("`, Expected: "Error\n"},
+
+			// $ go run . (без аргументов) -> ничего не выводит
+			{Call: ``, Expected: ""},
 		},
 	},
 	58: {
@@ -625,7 +672,7 @@ var Problems = map[int]Problem{
 		Tests: []Test{
 			{Call: `"(a)" "I'm heavy, jumpsuit is on steady, Lighter when I'm lower, higher when I'm heavy"`, Expected: "1: heavy\n2: steady\n3: heavy\n"},
 			{Call: `"(e|n)" "I currently have 4 windows opened up… and I don’t know why."`, Expected: "1: currently\n2: currently\n3: have\n4: windows\n5: opened\n6: opened\n7: and\n8: don’t\n9: know\n"},
-			{Call: `"(hi)" "He swore he just saw his sushi move."`, Expected: "1: his\n2: sushi\n3: move\n"},
+			{Call: `"(hi)" "He swore he just saw his sushi move."`, Expected: "1: his\n2: sushi\n"},
 			{Call: `"(s)" ""`, Expected: ""},
 			{Call: `"i" "Something in the air"`, Expected: ""},
 		},

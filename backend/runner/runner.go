@@ -38,180 +38,258 @@ var allowedImports = map[string]bool{
 	"time":                  true,
 	"sort":                  true,
 	"math":                  true,
+	"bufio":                 true,
+	"regexp":                true,
+}
+
+func splitArgs(call string) []string {
+	var args []string
+	var current strings.Builder
+	inQuotes := false
+	runes := []rune(call)
+	for i := 0; i < len(runes); i++ {
+		r := runes[i]
+		if r == '"' {
+			if inQuotes {
+				args = append(args, current.String())
+				current.Reset()
+				inQuotes = false
+			} else {
+				inQuotes = true
+			}
+		} else if r == ' ' && !inQuotes {
+			if current.Len() > 0 {
+				args = append(args, current.String())
+				current.Reset()
+			}
+		} else {
+			current.WriteRune(r)
+		}
+	}
+	if current.Len() > 0 {
+		args = append(args, current.String())
+	}
+	return args
 }
 
 func validateImports(code string) error {
 	fset := token.NewFileSet()
-	f, err := parser.ParseFile(fset, "solution.go", code, parser.ImportsOnly)
+	f, err := parser.ParseFile(fset, "src.go", code, parser.ImportsOnly)
 	if err != nil {
 		return nil
 	}
-
 	for _, spec := range f.Imports {
 		pkg := strings.Trim(spec.Path.Value, `"`)
-		if !allowedImports[pkg] {
-			return fmt.Errorf("package not allowed: %s", pkg)
+		if !allowedImports[pkg] && !strings.Contains(pkg, "sandbox") {
+			return fmt.Errorf("Import of package '%s' is not allowed", pkg)
+		}
+	}
+	return nil
+}
+
+func validatePackage(code string, isMainFunction bool) error {
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, "src.go", code, parser.PackageClauseOnly)
+	if err != nil {
+		return fmt.Errorf("Syntax error in package declaration")
+	}
+	pkgName := f.Name.Name
+	if isMainFunction {
+		if pkgName != "main" {
+			return fmt.Errorf("Task requires 'package main', but found 'package %s'", pkgName)
+		}
+	} else {
+		if pkgName == "main" {
+			return fmt.Errorf("Task requires 'package piscine', but found 'package main'")
+		}
+		if pkgName != "piscine" {
+			return fmt.Errorf("Task requires 'package piscine', but found 'package %s'", pkgName)
 		}
 	}
 	return nil
 }
 
 func RunGoCode(code string, problem problems.Problem, mode string) Result {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	isMainProblem := (problem.Function == "main")
+
+	if mode == "run" {
+		if err := validateImports(code); err != nil {
+			return Result{Status: "Security Error", Output: err.Error()}
+		}
+		return runFreeMode(ctx, code)
+	}
+
+	if mode == "submit" {
+		if err := validatePackage(code, isMainProblem); err != nil {
+			return Result{Status: "Compilation Error", Output: err.Error()}
+		}
+	}
 	if err := validateImports(code); err != nil {
 		return Result{Status: "Security Error", Output: err.Error()}
 	}
 
-	dir, err := os.MkdirTemp("", "sandbox-*")
-	if err != nil {
-		return Result{Status: "System Error", Output: "Could not create sandbox"}
-	}
+	dir, _ := os.MkdirTemp("", "sandbox-*")
 	defer os.RemoveAll(dir)
 
-	exec.Command("go", "mod", "init", "sandbox").Dir = dir
-	userFilePath := filepath.Join(dir, "solution.go")
-	if err := os.WriteFile(userFilePath, []byte(code), 0644); err != nil {
-		return Result{Status: "System Error", Output: "Failed to write solution.go"}
+	// ОПТИМИЗАЦИЯ: Настройка окружения (без интернета и проверок сумм)
+	env := append(os.Environ(), "GO111MODULE=on", "GOPROXY=off", "GOSUMDB=off")
+
+	// Динамическое определение пути к библиотеке z01 для переносимости
+	rootPath, _ := os.Getwd()
+	z01Path := filepath.Join(rootPath, "libs", "z01")
+
+	// ОПТИМИЗАЦИЯ: Создаем go.mod мгновенно с директивой replace
+	goModContent := fmt.Sprintf(`module sandbox
+
+go 1.25.1
+
+require github.com/01-edu/z01 v0.1.0
+
+replace github.com/01-edu/z01 => %s
+`, z01Path)
+	os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goModContent), 0644)
+
+	// Подготовка файлов
+	if isMainProblem {
+		os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0644)
+	} else {
+		piscineDir := filepath.Join(dir, "piscine")
+		os.MkdirAll(piscineDir, 0755)
+		os.WriteFile(filepath.Join(piscineDir, "solution.go"), []byte(code), 0644)
+		wrapper := generateMainWrapper(problem)
+		os.WriteFile(filepath.Join(dir, "main.go"), []byte(wrapper), 0644)
 	}
 
-	isProgramTask := problem.Function == "main"
-	var testResults []TestResult
-	var globalOutput strings.Builder
-	allPassed := true
-
-	if isProgramTask {
-		exec.Command("go", "mod", "tidy").Dir = dir
-
-		exePath := filepath.Join(dir, "app")
-		if _, err := os.Stat("C:\\"); err == nil {
-			exePath += ".exe"
-		}
-
-		if !compile(dir, exePath) {
-			out, _ := exec.Command("go", "build", "-o", exePath, ".").CombinedOutput()
+	// КОМПИЛЯЦИЯ И ЗАПУСК
+	if isMainProblem {
+		exePath := filepath.Join(dir, "app.exe")
+		buildCmd := exec.CommandContext(ctx, "go", "build", "-o", exePath, ".")
+		buildCmd.Dir = dir
+		buildCmd.Env = env
+		if out, err := buildCmd.CombinedOutput(); err != nil {
 			return Result{Status: "Compilation Error", Output: string(out)}
 		}
 
-		for _, t := range problem.Tests {
-			args := parseArgs(t.Call)
-			out, err := runBinary(exePath, dir, args, 2*time.Second)
+		var testResults []TestResult
+		allPassed := true
+		testsToRun := problem.Tests
+		if mode == "run" && len(testsToRun) > 0 {
+			testsToRun = testsToRun[:1]
+		}
 
-			cleanOut := strings.TrimSuffix(out, "\n")
-			cleanExp := strings.TrimSuffix(t.Expected, "\n")
-
+		for _, t := range testsToRun {
+			args := splitArgs(t.Call)
+			testCmd := exec.CommandContext(ctx, exePath, args...)
+			var outB bytes.Buffer
+			testCmd.Stdout = &outB
+			testCmd.Run()
+			actual := outB.String()
 			status := "Pass"
-			if err != nil {
-				cleanOut = "Runtime Error"
-				status = "Fail"
+			if strings.TrimSpace(actual) != strings.TrimSpace(t.Expected) {
 				allPassed = false
-			} else if cleanOut != cleanExp {
 				status = "Fail"
-				allPassed = false
 			}
-
-			testResults = append(testResults, TestResult{
-				Call: t.Call, Expected: cleanExp, Actual: cleanOut, Status: status,
-			})
-			globalOutput.WriteString(fmt.Sprintf("Args: %v\nOutput:\n%s\n\n", args, cleanOut))
+			testResults = append(testResults, TestResult{Call: t.Call, Expected: t.Expected, Actual: actual, Status: status})
 		}
-	} else {
-		var bridge strings.Builder
-		bridge.WriteString("package main\n\nimport \"fmt\"\n")
-		if strings.Contains(problem.Tests[0].Call, "z01.") {
-			bridge.WriteString("import \"github.com/01-edu/z01\"\n")
+		status := "Accepted"
+		if !allPassed {
+			status = "Wrong Answer"
 		}
-
-		bridge.WriteString("\nfunc main() {\n")
-		for i, t := range problem.Tests {
-			bridge.WriteString(fmt.Sprintf("\tfmt.Print(\"__SEP_%d__\")\n", i))
-			if problem.IsVoid {
-				bridge.WriteString(fmt.Sprintf("\t%s\n", t.Call))
-			} else {
-				bridge.WriteString(fmt.Sprintf("\tfmt.Print(%s)\n", t.Call))
-			}
+		if mode == "run" {
+			status = "Run Finished"
 		}
-		bridge.WriteString("}\n")
-
-		if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(bridge.String()), 0644); err != nil {
-			return Result{Status: "System Error", Output: "Failed to write bridge"}
-		}
-		exec.Command("go", "mod", "tidy").Dir = dir
-
-		ctx, cancel := context.WithTimeout(context.Background(), 7*time.Second)
-		defer cancel()
-
-		cmd := exec.CommandContext(ctx, "go", "run", ".")
-		cmd.Dir = dir
-		var outBuf, errBuf bytes.Buffer
-		cmd.Stdout = &outBuf
-		cmd.Stderr = &errBuf
-
-		if err := cmd.Run(); err != nil {
-			return Result{Status: "Error", Output: errBuf.String()}
-		}
-
-		fullOutput := outBuf.String()
-		parts := strings.Split(fullOutput, "__SEP_")
-		for i, t := range problem.Tests {
-			actual := ""
-			prefix := fmt.Sprintf("%d__", i)
-			for _, part := range parts {
-				if strings.HasPrefix(part, prefix) {
-					actual = strings.TrimPrefix(part, prefix)
-					break
-				}
-			}
-
-			status := "Pass"
-			cleanOut := strings.TrimSpace(actual)
-			cleanExp := strings.TrimSpace(t.Expected)
-
-			if cleanOut != cleanExp {
-				status = "Fail"
-				allPassed = false
-			}
-
-			testResults = append(testResults, TestResult{
-				Call: t.Call, Expected: cleanExp, Actual: cleanOut, Status: status,
-			})
-			globalOutput.WriteString(fmt.Sprintf("Call: %s -> %s\n", t.Call, cleanOut))
-		}
+		return Result{Status: status, Tests: testResults}
 	}
 
-	finalStatus := "Accepted"
+	runCmd := exec.CommandContext(ctx, "go", "run", "main.go")
+	runCmd.Dir = dir
+	runCmd.Env = env
+	var outB bytes.Buffer
+	runCmd.Stdout = &outB
+	runCmd.Stderr = &outB
+	if err := runCmd.Run(); err != nil {
+		return Result{Status: "Runtime Error", Output: outB.String()}
+	}
+
+	return parseOutput(outB.String(), problem, mode)
+}
+
+func runFreeMode(ctx context.Context, code string) Result {
+	dir, _ := os.MkdirTemp("", "sandbox-free-*")
+	defer os.RemoveAll(dir)
+	os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0644)
+
+	env := append(os.Environ(), "GO111MODULE=on", "GOPROXY=off", "GOSUMDB=off")
+
+	rootPath, _ := os.Getwd()
+	z01Path := filepath.Join(rootPath, "libs", "z01")
+
+	goModContent := fmt.Sprintf(`module sandbox
+
+go 1.25.1
+
+require github.com/01-edu/z01 v0.1.0
+
+replace github.com/01-edu/z01 => %s
+`, z01Path)
+	os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goModContent), 0644)
+
+	var outB bytes.Buffer
+	cmdRun := exec.CommandContext(ctx, "go", "run", "main.go")
+	cmdRun.Dir = dir
+	cmdRun.Env = env
+	cmdRun.Stdout = &outB
+	cmdRun.Stderr = &outB
+	cmdRun.Run()
+
+	return Result{Status: "Run Finished", Output: outB.String()}
+}
+
+func generateMainWrapper(problem problems.Problem) string {
+	var bridge strings.Builder
+	bridge.WriteString("package main\n\nimport (\n\t\"fmt\"\n\t\"sandbox/piscine\"\n)\n\nfunc main() {\n")
+	for i, t := range problem.Tests {
+		bridge.WriteString(fmt.Sprintf("\tfmt.Print(\"__SEP_%d__\")\n", i))
+		call := strings.Replace(t.Call, problem.Function, "piscine."+problem.Function, 1)
+		if problem.IsVoid {
+			bridge.WriteString(fmt.Sprintf("\t%s\n", call))
+		} else {
+			bridge.WriteString(fmt.Sprintf("\tfmt.Println(%s)\n", call))
+		}
+	}
+	bridge.WriteString("}\n")
+	return bridge.String()
+}
+
+func parseOutput(output string, problem problems.Problem, mode string) Result {
+	parts := strings.Split(output, "__SEP_")
+	var testResults []TestResult
+	allPassed := true
+	for i, t := range problem.Tests {
+		actual := ""
+		prefix := fmt.Sprintf("%d__", i)
+		for _, part := range parts {
+			if strings.HasPrefix(part, prefix) {
+				actual = strings.TrimPrefix(part, prefix)
+				break
+			}
+		}
+		status := "Pass"
+		if strings.TrimSpace(actual) != strings.TrimSpace(t.Expected) {
+			allPassed = false
+			status = "Fail"
+		}
+		testResults = append(testResults, TestResult{Call: t.Call, Expected: t.Expected, Actual: actual, Status: status})
+	}
+	status := "Accepted"
 	if !allPassed {
-		finalStatus = "Wrong Answer"
+		status = "Wrong Answer"
 	}
 	if mode == "run" {
-		finalStatus = "Run Finished"
+		status = "Run Finished"
 	}
-
-	return Result{
-		Status: finalStatus,
-		Output: globalOutput.String(),
-		Tests:  testResults,
-	}
-}
-
-func compile(dir, outPath string) bool {
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, "go", "build", "-o", outPath, ".")
-	cmd.Dir = dir
-	return cmd.Run() == nil
-}
-
-func runBinary(path, dir string, args []string, timeout time.Duration) (string, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), timeout)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, path, args...)
-	cmd.Dir = dir
-	var out bytes.Buffer
-	cmd.Stdout = &out
-	cmd.Stderr = &out
-	err := cmd.Run()
-	return out.String(), err
-}
-
-func parseArgs(input string) []string {
-	return strings.Fields(input)
+	return Result{Status: status, Tests: testResults}
 }
