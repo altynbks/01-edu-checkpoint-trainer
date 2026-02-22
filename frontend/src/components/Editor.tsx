@@ -11,6 +11,7 @@ export default function Editor({ problemId, starterCode, onResult }: EditorProps
   const initialCode = starterCode && starterCode.trim() !== "" ? starterCode : "// Your code here";
   const [code, setCode] = useState(initialCode);
   const [loadingAction, setLoadingAction] = useState<"run" | "submit" | null>(null);
+  const apiBaseUrl = (process.env.REACT_APP_API_URL || "http://localhost:8080").replace(/\/$/, "");
 
   const editorOptions: any = {
     fontSize: 14,
@@ -54,7 +55,7 @@ export default function Editor({ problemId, starterCode, onResult }: EditorProps
     if (loadingAction) return;
     setLoadingAction(type);
     try {
-      const response = await fetch("http://localhost:8080/run", {
+      const response = await fetch(`${apiBaseUrl}/run`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ problemId, code, mode: type }),

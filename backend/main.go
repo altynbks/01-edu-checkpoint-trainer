@@ -2,6 +2,7 @@ package main
 
 import (
 	"go-playground/handlers"
+	"os"
 
 	_ "github.com/01-edu/z01"
 	"github.com/gin-contrib/cors"
@@ -21,5 +22,10 @@ func main() {
 	r.POST("/api/submit", handlers.Submit)
 	r.POST("/run", handlers.Submit)
 
-	r.Run(":8080")
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	r.Run(":" + port)
 }
