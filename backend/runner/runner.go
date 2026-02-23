@@ -42,6 +42,31 @@ var allowedImports = map[string]bool{
 	"regexp":                true,
 }
 
+func buildSandboxConfig(z01Path string) (string, []string) {
+	env := append(os.Environ(), "GO111MODULE=on", "GOSUMDB=off")
+	if _, err := os.Stat(filepath.Join(z01Path, "go.mod")); err == nil {
+		env = append(env, "GOPROXY=off")
+		goModContent := fmt.Sprintf(`module sandbox
+
+go 1.25
+
+require github.com/01-edu/z01 v0.1.0
+
+replace github.com/01-edu/z01 => %s
+`, z01Path)
+		return goModContent, env
+	}
+
+	env = append(env, "GOPROXY=https://proxy.golang.org,direct")
+	goModContent := `module sandbox
+
+go 1.25
+
+require github.com/01-edu/z01 v0.1.0
+`
+	return goModContent, env
+}
+
 func splitArgs(call string) []string {
 	var args []string
 	var current strings.Builder
@@ -135,21 +160,14 @@ func RunGoCode(code string, problem problems.Problem, mode string) Result {
 	defer os.RemoveAll(dir)
 
 	// ОПТИМИЗАЦИЯ: Настройка окружения (без интернета и проверок сумм)
-	env := append(os.Environ(), "GO111MODULE=on", "GOPROXY=off", "GOSUMDB=off")
+	env := append(os.Environ(), "GO111MODULE=on", "GOSUMDB=off")
 
 	// Динамическое определение пути к библиотеке z01 для переносимости
 	rootPath, _ := os.Getwd()
 	z01Path := filepath.Join(rootPath, "libs", "z01")
 
 	// ОПТИМИЗАЦИЯ: Создаем go.mod мгновенно с директивой replace
-	goModContent := fmt.Sprintf(`module sandbox
-
-go 1.25
-
-require github.com/01-edu/z01 v0.1.0
-
-replace github.com/01-edu/z01 => %s
-`, z01Path)
+	goModContent, env := buildSandboxConfig(z01Path)
 	os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goModContent), 0644)
 
 	// Подготовка файлов
@@ -222,19 +240,12 @@ func runFreeMode(ctx context.Context, code string) Result {
 	defer os.RemoveAll(dir)
 	os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0644)
 
-	env := append(os.Environ(), "GO111MODULE=on", "GOPROXY=off", "GOSUMDB=off")
+	env := append(os.Environ(), "GO111MODULE=on", "GOSUMDB=off")
 
 	rootPath, _ := os.Getwd()
 	z01Path := filepath.Join(rootPath, "libs", "z01")
 
-	goModContent := fmt.Sprintf(`module sandbox
-
-go 1.25
-
-require github.com/01-edu/z01 v0.1.0
-
-replace github.com/01-edu/z01 => %s
-`, z01Path)
+	goModContent, env := buildSandboxConfig(z01Path)
 	os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goModContent), 0644)
 
 	var outB bytes.Buffer
