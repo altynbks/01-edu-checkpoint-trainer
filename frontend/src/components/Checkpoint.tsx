@@ -68,7 +68,7 @@ export default function Checkpoint() {
   const [problemPath, setProblemPath] = useState<number[]>(getInitialProblemPath);
   const [result, setResult] = useState<any>(null);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
-  const [sidebarWidth, setSidebarWidth] = useState(420);
+  const [sidebarWidth, setSidebarWidth] = useState<number | null>(null);
   const sidebarRef = useRef<HTMLDivElement>(null);
 
   const currentProblemId = problemPath[currentLevel];
@@ -127,7 +127,7 @@ export default function Checkpoint() {
       mouseDownEvent.preventDefault();
 
       const startX = mouseDownEvent.clientX;
-      const startWidth = sidebarWidth;
+      const startWidth = sidebarRef.current?.getBoundingClientRect().width ?? sidebarWidth ?? 420;
 
       const doDrag = (mouseMoveEvent: MouseEvent) => {
         const newWidth = startWidth + (mouseMoveEvent.clientX - startX);
@@ -182,7 +182,7 @@ export default function Checkpoint() {
       </nav>
 
       <main className="checkpoint-content">
-        <section className="problem-section" style={{ width: sidebarWidth }} ref={sidebarRef}>
+        <section className="problem-section" style={{ width: sidebarWidth ?? "50%" }} ref={sidebarRef}>
           <h1 className="title">{selected.title}</h1>
           <div className="description-box">{renderDescription(selected.description)}</div>
         </section>
