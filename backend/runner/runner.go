@@ -144,7 +144,7 @@ func RunGoCode(code string, problem problems.Problem, mode string) Result {
 	// ОПТИМИЗАЦИЯ: Создаем go.mod мгновенно с директивой replace
 	goModContent := fmt.Sprintf(`module sandbox
 
-go 1.25.1
+go 1.25
 
 require github.com/01-edu/z01 v0.1.0
 
@@ -229,7 +229,7 @@ func runFreeMode(ctx context.Context, code string) Result {
 
 	goModContent := fmt.Sprintf(`module sandbox
 
-go 1.25.1
+go 1.25
 
 require github.com/01-edu/z01 v0.1.0
 
