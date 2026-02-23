@@ -11,7 +11,12 @@ export default function Editor({ problemId, starterCode, onResult }: EditorProps
   const initialCode = starterCode && starterCode.trim() !== "" ? starterCode : "// Your code here";
   const [code, setCode] = useState(initialCode);
   const [loadingAction, setLoadingAction] = useState<"run" | "submit" | null>(null);
-  const apiBaseUrl = (process.env.REACT_APP_API_URL || "http://localhost:8080").replace(/\/$/, "");
+  const envApiUrl = process.env.REACT_APP_API_URL?.replace(/\/$/, "");
+  const apiBaseUrl =
+    envApiUrl ||
+    (typeof window !== "undefined" && window.location.hostname === "localhost"
+      ? "http://localhost:8080"
+      : "");
 
   const editorOptions: any = {
     fontSize: 14,
