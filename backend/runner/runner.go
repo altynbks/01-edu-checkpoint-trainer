@@ -184,7 +184,7 @@ func RunGoCode(code string, problem problems.Problem, mode string) Result {
 	// КОМПИЛЯЦИЯ И ЗАПУСК
 	if isMainProblem {
 		exePath := filepath.Join(dir, "app.exe")
-		buildCmd := exec.CommandContext(ctx, "go", "build", "-o", exePath, ".")
+		buildCmd := exec.CommandContext(ctx, "go", "build", "-mod=mod", "-o", exePath, ".")
 		buildCmd.Dir = dir
 		buildCmd.Env = env
 		if out, err := buildCmd.CombinedOutput(); err != nil {
@@ -222,7 +222,7 @@ func RunGoCode(code string, problem problems.Problem, mode string) Result {
 		return Result{Status: status, Tests: testResults}
 	}
 
-	runCmd := exec.CommandContext(ctx, "go", "run", "main.go")
+	runCmd := exec.CommandContext(ctx, "go", "run", "-mod=mod", "main.go")
 	runCmd.Dir = dir
 	runCmd.Env = env
 	var outB bytes.Buffer
@@ -249,7 +249,7 @@ func runFreeMode(ctx context.Context, code string) Result {
 	os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goModContent), 0644)
 
 	var outB bytes.Buffer
-	cmdRun := exec.CommandContext(ctx, "go", "run", "main.go")
+	cmdRun := exec.CommandContext(ctx, "go", "run", "-mod=mod", "main.go")
 	cmdRun.Dir = dir
 	cmdRun.Env = env
 	cmdRun.Stdout = &outB
