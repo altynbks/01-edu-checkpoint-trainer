@@ -139,7 +139,8 @@ var Problems = map[int]Problem{
 			{Call: `Gcd(42, 12)`, Expected: "6\n"},
 			{Call: `Gcd(14, 77)`, Expected: "7\n"},
 			{Call: `Gcd(17, 3)`, Expected: "1\n"},
-			{Call: `Gcd(0, 5)`, Expected: "5\n"},
+			{Call: `Gcd(0, 5)`, Expected: "0\n"},
+			{Call: `Gcd(5, 0)`, Expected: "0\n"},
 		},
 	},
 	18: {
