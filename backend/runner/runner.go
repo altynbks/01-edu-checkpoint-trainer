@@ -28,6 +28,8 @@ type TestResult struct {
 	Status   string `json:"status"`
 }
 
+const sandboxTimeout = 60 * time.Second
+
 var allowedImports = map[string]bool{
 	"github.com/01-edu/z01": true,
 	"os":                    true,
@@ -126,6 +128,13 @@ func pickCommandErrorOutput(runErr error, outputs ...string) string {
 	return "Unknown command error."
 }
 
+func timeoutResult() Result {
+	return Result{
+		Status: "Time Limit Exceeded",
+		Output: fmt.Sprintf("Execution exceeded time limit (%ds).", int(sandboxTimeout.Seconds())),
+	}
+}
+
 func splitArgs(call string) []string {
 	var args []string
 	var current strings.Builder
@@ -194,7 +203,7 @@ func validatePackage(code string, isMainFunction bool) error {
 }
 
 func RunGoCode(code string, problem problems.Problem, mode string) Result {
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), sandboxTimeout)
 	defer cancel()
 
 	isMainProblem := (problem.Function == "main")
@@ -260,6 +269,9 @@ func RunGoCode(code string, problem problems.Problem, mode string) Result {
 		buildCmd.Dir = dir
 		buildCmd.Env = env
 		if out, err := buildCmd.CombinedOutput(); err != nil {
+			if ctx.Err() == context.DeadlineExceeded {
+				return timeoutResult()
+			}
 			return Result{Status: "Compilation Error", Output: pickCommandErrorOutput(err, string(out))}
 		}
 
@@ -274,8 +286,14 @@ func RunGoCode(code string, problem problems.Problem, mode string) Result {
 			args := splitArgs(t.Call)
 			testCmd := exec.CommandContext(ctx, exePath, args...)
 			var outB bytes.Buffer
+			testCmd.Stderr = &outB
 			testCmd.Stdout = &outB
-			testCmd.Run()
+			if err := testCmd.Run(); err != nil {
+				if ctx.Err() == context.DeadlineExceeded {
+					return timeoutResult()
+				}
+				return Result{Status: "Runtime Error", Output: pickCommandErrorOutput(err, outB.String())}
+			}
 			actual := outB.String()
 			status := "Pass"
 			if strings.TrimSpace(actual) != strings.TrimSpace(t.Expected) {
@@ -302,6 +320,9 @@ func RunGoCode(code string, problem problems.Problem, mode string) Result {
 	runCmd.Stdout = &stdoutB
 	runCmd.Stderr = &stderrB
 	if err := runCmd.Run(); err != nil {
+		if ctx.Err() == context.DeadlineExceeded {
+			return timeoutResult()
+		}
 		errOutput := pickCommandErrorOutput(err, stderrB.String(), stdoutB.String())
 		return Result{Status: classifyGoRunError(errOutput), Output: errOutput}
 	}
@@ -336,6 +357,9 @@ func runFreeMode(ctx context.Context, code string) Result {
 	cmdRun.Stdout = &stdoutB
 	cmdRun.Stderr = &stderrB
 	if err := cmdRun.Run(); err != nil {
+		if ctx.Err() == context.DeadlineExceeded {
+			return timeoutResult()
+		}
 		errOutput := pickCommandErrorOutput(err, stderrB.String(), stdoutB.String())
 		return Result{Status: classifyGoRunError(errOutput), Output: errOutput}
 	}
