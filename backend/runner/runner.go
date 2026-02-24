@@ -243,14 +243,19 @@ func RunGoCode(code string, problem problems.Problem, mode string) Result {
 	runCmd := exec.CommandContext(ctx, "go", "run", "-mod=mod", "main.go")
 	runCmd.Dir = dir
 	runCmd.Env = env
-	var outB bytes.Buffer
-	runCmd.Stdout = &outB
-	runCmd.Stderr = &outB
+	var stdoutB bytes.Buffer
+	var stderrB bytes.Buffer
+	runCmd.Stdout = &stdoutB
+	runCmd.Stderr = &stderrB
 	if err := runCmd.Run(); err != nil {
-		return Result{Status: classifyGoRunError(outB.String()), Output: outB.String()}
+		errOutput := strings.TrimSpace(stderrB.String())
+		if errOutput == "" {
+			errOutput = strings.TrimSpace(stdoutB.String())
+		}
+		return Result{Status: classifyGoRunError(errOutput), Output: errOutput}
 	}
 
-	return parseOutput(outB.String(), problem, mode)
+	return parseOutput(stdoutB.String(), problem, mode)
 }
 
 func runFreeMode(ctx context.Context, code string) Result {
@@ -266,17 +271,22 @@ func runFreeMode(ctx context.Context, code string) Result {
 	goModContent, env := buildSandboxConfig(z01Path)
 	os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goModContent), 0644)
 
-	var outB bytes.Buffer
+	var stdoutB bytes.Buffer
+	var stderrB bytes.Buffer
 	cmdRun := exec.CommandContext(ctx, "go", "run", "-mod=mod", "main.go")
 	cmdRun.Dir = dir
 	cmdRun.Env = env
-	cmdRun.Stdout = &outB
-	cmdRun.Stderr = &outB
+	cmdRun.Stdout = &stdoutB
+	cmdRun.Stderr = &stderrB
 	if err := cmdRun.Run(); err != nil {
-		return Result{Status: classifyGoRunError(outB.String()), Output: outB.String()}
+		errOutput := strings.TrimSpace(stderrB.String())
+		if errOutput == "" {
+			errOutput = strings.TrimSpace(stdoutB.String())
+		}
+		return Result{Status: classifyGoRunError(errOutput), Output: errOutput}
 	}
 
-	return Result{Status: "Run Finished", Output: outB.String()}
+	return Result{Status: "Run Finished", Output: stdoutB.String()}
 }
 
 func generateMainWrapper(problem problems.Problem) string {
