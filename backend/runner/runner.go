@@ -42,39 +42,57 @@ var allowedImports = map[string]bool{
 	"regexp":                true,
 }
 
-func buildSandboxConfig(z01Path string) (string, []string) {
+func buildSandboxConfig(dir string) (string, []string, error) {
 	cacheRoot := filepath.Join(os.TempDir(), "go-playground-cache")
 	goCache := filepath.Join(cacheRoot, "gocache")
 	goModCache := filepath.Join(cacheRoot, "gomodcache")
-	_ = os.MkdirAll(goCache, 0755)
-	_ = os.MkdirAll(goModCache, 0755)
+	if err := os.MkdirAll(goCache, 0755); err != nil {
+		return "", nil, err
+	}
+	if err := os.MkdirAll(goModCache, 0755); err != nil {
+		return "", nil, err
+	}
+
+	z01Dir := filepath.Join(dir, "z01")
+	if err := os.MkdirAll(z01Dir, 0755); err != nil {
+		return "", nil, err
+	}
+	z01Mod := `module github.com/01-edu/z01
+
+go 1.25
+`
+	z01Code := `package z01
+
+import "fmt"
+
+func PrintRune(r rune) {
+	fmt.Printf("%c", r)
+}
+`
+	if err := os.WriteFile(filepath.Join(z01Dir, "go.mod"), []byte(z01Mod), 0644); err != nil {
+		return "", nil, err
+	}
+	if err := os.WriteFile(filepath.Join(z01Dir, "z01.go"), []byte(z01Code), 0644); err != nil {
+		return "", nil, err
+	}
 
 	env := append(
 		os.Environ(),
 		"GO111MODULE=on",
 		"GOSUMDB=off",
+		"GOPROXY=off",
 		fmt.Sprintf("GOCACHE=%s", goCache),
 		fmt.Sprintf("GOMODCACHE=%s", goModCache),
 	)
-	if _, err := os.Stat(filepath.Join(z01Path, "go.mod")); err == nil {
-		env = append(env, "GOPROXY=off")
-		goModContent := fmt.Sprintf(`module sandbox
+	goModContent := `module sandbox
 
 go 1.25
 
 require github.com/01-edu/z01 v0.1.0
 
-replace github.com/01-edu/z01 => %s
-`, z01Path)
-		return goModContent, env
-	}
-
-	env = append(env, "GOPROXY=https://proxy.golang.org,direct")
-	goModContent := `module sandbox
-
-go 1.25
+replace github.com/01-edu/z01 => ./z01
 `
-	return goModContent, env
+	return goModContent, env, nil
 }
 
 func classifyGoRunError(output string) string {
@@ -178,14 +196,14 @@ func RunGoCode(code string, problem problems.Problem, mode string) Result {
 	defer os.RemoveAll(dir)
 
 	// ОПТИМИЗАЦИЯ: Настройка окружения (без интернета и проверок сумм)
-	env := append(os.Environ(), "GO111MODULE=on", "GOSUMDB=off")
 
 	// Динамическое определение пути к библиотеке z01 для переносимости
-	rootPath, _ := os.Getwd()
-	z01Path := filepath.Join(rootPath, "libs", "z01")
 
 	// ОПТИМИЗАЦИЯ: Создаем go.mod мгновенно с директивой replace
-	goModContent, env := buildSandboxConfig(z01Path)
+	goModContent, env, err := buildSandboxConfig(dir)
+	if err != nil {
+		return Result{Status: "Error", Output: "Failed to initialize sandbox."}
+	}
 	os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goModContent), 0644)
 
 	// Подготовка файлов
@@ -263,12 +281,11 @@ func runFreeMode(ctx context.Context, code string) Result {
 	defer os.RemoveAll(dir)
 	os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0644)
 
-	env := append(os.Environ(), "GO111MODULE=on", "GOSUMDB=off")
 
-	rootPath, _ := os.Getwd()
-	z01Path := filepath.Join(rootPath, "libs", "z01")
-
-	goModContent, env := buildSandboxConfig(z01Path)
+	goModContent, env, err := buildSandboxConfig(dir)
+	if err != nil {
+		return Result{Status: "Error", Output: "Failed to initialize sandbox."}
+	}
 	os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goModContent), 0644)
 
 	var stdoutB bytes.Buffer
