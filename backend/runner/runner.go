@@ -28,7 +28,7 @@ type TestResult struct {
 	Status   string `json:"status"`
 }
 
-const sandboxTimeout = 60 * time.Second
+const sandboxTimeout = 180 * time.Second
 
 var allowedImports = map[string]bool{
 	"github.com/01-edu/z01": true,
@@ -265,7 +265,7 @@ func RunGoCode(code string, problem problems.Problem, mode string) Result {
 	// КОМПИЛЯЦИЯ И ЗАПУСК
 	if isMainProblem {
 		exePath := filepath.Join(dir, "app.exe")
-		buildCmd := exec.CommandContext(ctx, "go", "build", "-mod=mod", "-o", exePath, ".")
+		buildCmd := exec.CommandContext(ctx, "go", "build", "-mod=readonly", "-o", exePath, ".")
 		buildCmd.Dir = dir
 		buildCmd.Env = env
 		if out, err := buildCmd.CombinedOutput(); err != nil {
@@ -312,7 +312,7 @@ func RunGoCode(code string, problem problems.Problem, mode string) Result {
 		return Result{Status: status, Tests: testResults}
 	}
 
-	runCmd := exec.CommandContext(ctx, "go", "run", "-mod=mod", "main.go")
+	runCmd := exec.CommandContext(ctx, "go", "run", "-mod=readonly", "main.go")
 	runCmd.Dir = dir
 	runCmd.Env = env
 	var stdoutB bytes.Buffer
@@ -351,7 +351,7 @@ func runFreeMode(ctx context.Context, code string) Result {
 
 	var stdoutB bytes.Buffer
 	var stderrB bytes.Buffer
-	cmdRun := exec.CommandContext(ctx, "go", "run", "-mod=mod", "main.go")
+	cmdRun := exec.CommandContext(ctx, "go", "run", "-mod=readonly", "main.go")
 	cmdRun.Dir = dir
 	cmdRun.Env = env
 	cmdRun.Stdout = &stdoutB
