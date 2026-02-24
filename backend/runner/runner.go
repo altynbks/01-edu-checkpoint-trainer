@@ -42,6 +42,18 @@ var allowedImports = map[string]bool{
 	"regexp":                true,
 }
 
+func setEnvVar(env []string, key, value string) []string {
+	prefix := key + "="
+	filtered := make([]string, 0, len(env)+1)
+	for _, item := range env {
+		if strings.HasPrefix(item, prefix) {
+			continue
+		}
+		filtered = append(filtered, item)
+	}
+	return append(filtered, prefix+value)
+}
+
 func buildSandboxConfig(dir string) (string, []string, error) {
 	cacheRoot := filepath.Join(os.TempDir(), "go-playground-cache")
 	goCache := filepath.Join(cacheRoot, "gocache")
@@ -76,19 +88,17 @@ func PrintRune(r rune) {
 		return "", nil, err
 	}
 
-	env := append(
-		os.Environ(),
-		"GO111MODULE=on",
-		"GOSUMDB=off",
-		"GOPROXY=off",
-		fmt.Sprintf("GOCACHE=%s", goCache),
-		fmt.Sprintf("GOMODCACHE=%s", goModCache),
-	)
+	env := os.Environ()
+	env = setEnvVar(env, "GO111MODULE", "on")
+	env = setEnvVar(env, "GOSUMDB", "off")
+	env = setEnvVar(env, "GOPROXY", "off")
+	env = setEnvVar(env, "GOCACHE", goCache)
+	env = setEnvVar(env, "GOMODCACHE", goModCache)
 	goModContent := `module sandbox
 
 go 1.25
 
-require github.com/01-edu/z01 v0.1.0
+require github.com/01-edu/z01 v0.0.0
 
 replace github.com/01-edu/z01 => ./z01
 `
@@ -192,7 +202,10 @@ func RunGoCode(code string, problem problems.Problem, mode string) Result {
 		return Result{Status: "Security Error", Output: err.Error()}
 	}
 
-	dir, _ := os.MkdirTemp("", "sandbox-*")
+	dir, tempErr := os.MkdirTemp("", "sandbox-*")
+	if tempErr != nil {
+		return Result{Status: "Error", Output: "Failed to create sandbox."}
+	}
 	defer os.RemoveAll(dir)
 
 	// ОПТИМИЗАЦИЯ: Настройка окружения (без интернета и проверок сумм)
@@ -204,17 +217,27 @@ func RunGoCode(code string, problem problems.Problem, mode string) Result {
 	if err != nil {
 		return Result{Status: "Error", Output: "Failed to initialize sandbox."}
 	}
-	os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goModContent), 0644)
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goModContent), 0644); err != nil {
+		return Result{Status: "Error", Output: "Failed to write sandbox go.mod."}
+	}
 
 	// Подготовка файлов
 	if isMainProblem {
-		os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0644)
+		if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0644); err != nil {
+			return Result{Status: "Error", Output: "Failed to write sandbox main.go."}
+		}
 	} else {
 		piscineDir := filepath.Join(dir, "piscine")
-		os.MkdirAll(piscineDir, 0755)
-		os.WriteFile(filepath.Join(piscineDir, "solution.go"), []byte(code), 0644)
+		if err := os.MkdirAll(piscineDir, 0755); err != nil {
+			return Result{Status: "Error", Output: "Failed to create sandbox piscine directory."}
+		}
+		if err := os.WriteFile(filepath.Join(piscineDir, "solution.go"), []byte(code), 0644); err != nil {
+			return Result{Status: "Error", Output: "Failed to write sandbox solution.go."}
+		}
 		wrapper := generateMainWrapper(problem)
-		os.WriteFile(filepath.Join(dir, "main.go"), []byte(wrapper), 0644)
+		if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(wrapper), 0644); err != nil {
+			return Result{Status: "Error", Output: "Failed to write sandbox wrapper main.go."}
+		}
 	}
 
 	// КОМПИЛЯЦИЯ И ЗАПУСК
@@ -277,16 +300,23 @@ func RunGoCode(code string, problem problems.Problem, mode string) Result {
 }
 
 func runFreeMode(ctx context.Context, code string) Result {
-	dir, _ := os.MkdirTemp("", "sandbox-free-*")
+	dir, tempErr := os.MkdirTemp("", "sandbox-free-*")
+	if tempErr != nil {
+		return Result{Status: "Error", Output: "Failed to create sandbox."}
+	}
 	defer os.RemoveAll(dir)
-	os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0644)
+	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0644); err != nil {
+		return Result{Status: "Error", Output: "Failed to write sandbox main.go."}
+	}
 
 
 	goModContent, env, err := buildSandboxConfig(dir)
 	if err != nil {
 		return Result{Status: "Error", Output: "Failed to initialize sandbox."}
 	}
-	os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goModContent), 0644)
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goModContent), 0644); err != nil {
+		return Result{Status: "Error", Output: "Failed to write sandbox go.mod."}
+	}
 
 	var stdoutB bytes.Buffer
 	var stderrB bytes.Buffer
