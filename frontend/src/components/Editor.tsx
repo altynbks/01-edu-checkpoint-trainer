@@ -12,11 +12,8 @@ export default function Editor({ problemId, starterCode, onResult }: EditorProps
   const [code, setCode] = useState(initialCode);
   const [loadingAction, setLoadingAction] = useState<"run" | "submit" | null>(null);
   const envApiUrl = process.env.REACT_APP_API_URL?.replace(/\/$/, "");
-  const apiBaseUrl =
-    envApiUrl ||
-    (typeof window !== "undefined" && window.location.hostname === "localhost"
-      ? "http://localhost:8080"
-      : "");
+  const isLocalHost = typeof window !== "undefined" && window.location.hostname === "localhost";
+  const apiBaseUrl = envApiUrl || (isLocalHost ? "http://localhost:8080" : "");
 
   const editorOptions: any = {
     fontSize: 14,
@@ -58,20 +55,53 @@ export default function Editor({ problemId, starterCode, onResult }: EditorProps
 
   const handleAction = async (type: "run" | "submit") => {
     if (loadingAction) return;
+    if (!apiBaseUrl) {
+      onResult({
+        status: "Configuration Error",
+        output:
+          "API URL is not configured. Set REACT_APP_API_URL in your frontend deployment settings.",
+      });
+      return;
+    }
+
     setLoadingAction(type);
+    const endpoint = `${apiBaseUrl}/run`;
+
     try {
-      const response = await fetch(`${apiBaseUrl}/run`, {
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ problemId, code, mode: type }),
       });
-      const data = await response.json();
+
+      const rawBody = await response.text();
+      if (!response.ok) {
+        onResult({
+          status: `HTTP ${response.status}`,
+          output: rawBody || `Request failed: ${endpoint}`,
+        });
+        setLoadingAction(null);
+        return;
+      }
+
+      let data: any;
+      try {
+        data = rawBody ? JSON.parse(rawBody) : { status: "Error", output: "Empty server response." };
+      } catch {
+        onResult({
+          status: "Invalid Response",
+          output: `Server returned non-JSON response from ${endpoint}.`,
+        });
+        setLoadingAction(null);
+        return;
+      }
+
       setTimeout(() => {
         onResult(data);
         setLoadingAction(null);
       }, 500);
-    } catch (error) {
-      onResult({ status: "Error", output: "Failed to connect to server." });
+    } catch {
+      onResult({ status: "Error", output: `Failed to connect to server: ${endpoint}` });
       setLoadingAction(null);
     }
   };
