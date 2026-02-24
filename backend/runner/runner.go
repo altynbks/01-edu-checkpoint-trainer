@@ -43,7 +43,19 @@ var allowedImports = map[string]bool{
 }
 
 func buildSandboxConfig(z01Path string) (string, []string) {
-	env := append(os.Environ(), "GO111MODULE=on", "GOSUMDB=off")
+	cacheRoot := filepath.Join(os.TempDir(), "go-playground-cache")
+	goCache := filepath.Join(cacheRoot, "gocache")
+	goModCache := filepath.Join(cacheRoot, "gomodcache")
+	_ = os.MkdirAll(goCache, 0755)
+	_ = os.MkdirAll(goModCache, 0755)
+
+	env := append(
+		os.Environ(),
+		"GO111MODULE=on",
+		"GOSUMDB=off",
+		fmt.Sprintf("GOCACHE=%s", goCache),
+		fmt.Sprintf("GOMODCACHE=%s", goModCache),
+	)
 	if _, err := os.Stat(filepath.Join(z01Path, "go.mod")); err == nil {
 		env = append(env, "GOPROXY=off")
 		goModContent := fmt.Sprintf(`module sandbox
@@ -61,10 +73,16 @@ replace github.com/01-edu/z01 => %s
 	goModContent := `module sandbox
 
 go 1.25
-
-require github.com/01-edu/z01 v0.1.0
 `
 	return goModContent, env
+}
+
+func classifyGoRunError(output string) string {
+	lower := strings.ToLower(output)
+	if strings.Contains(lower, "panic:") || strings.Contains(lower, "fatal error:") {
+		return "Runtime Error"
+	}
+	return "Compilation Error"
 }
 
 func splitArgs(call string) []string {
@@ -229,7 +247,7 @@ func RunGoCode(code string, problem problems.Problem, mode string) Result {
 	runCmd.Stdout = &outB
 	runCmd.Stderr = &outB
 	if err := runCmd.Run(); err != nil {
-		return Result{Status: "Runtime Error", Output: outB.String()}
+		return Result{Status: classifyGoRunError(outB.String()), Output: outB.String()}
 	}
 
 	return parseOutput(outB.String(), problem, mode)
@@ -254,7 +272,9 @@ func runFreeMode(ctx context.Context, code string) Result {
 	cmdRun.Env = env
 	cmdRun.Stdout = &outB
 	cmdRun.Stderr = &outB
-	cmdRun.Run()
+	if err := cmdRun.Run(); err != nil {
+		return Result{Status: classifyGoRunError(outB.String()), Output: outB.String()}
+	}
 
 	return Result{Status: "Run Finished", Output: outB.String()}
 }
