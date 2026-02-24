@@ -113,6 +113,19 @@ func classifyGoRunError(output string) string {
 	return "Compilation Error"
 }
 
+func pickCommandErrorOutput(runErr error, outputs ...string) string {
+	for _, out := range outputs {
+		trimmed := strings.TrimSpace(out)
+		if trimmed != "" {
+			return trimmed
+		}
+	}
+	if runErr != nil {
+		return runErr.Error()
+	}
+	return "Unknown command error."
+}
+
 func splitArgs(call string) []string {
 	var args []string
 	var current strings.Builder
@@ -247,7 +260,7 @@ func RunGoCode(code string, problem problems.Problem, mode string) Result {
 		buildCmd.Dir = dir
 		buildCmd.Env = env
 		if out, err := buildCmd.CombinedOutput(); err != nil {
-			return Result{Status: "Compilation Error", Output: string(out)}
+			return Result{Status: "Compilation Error", Output: pickCommandErrorOutput(err, string(out))}
 		}
 
 		var testResults []TestResult
@@ -289,10 +302,7 @@ func RunGoCode(code string, problem problems.Problem, mode string) Result {
 	runCmd.Stdout = &stdoutB
 	runCmd.Stderr = &stderrB
 	if err := runCmd.Run(); err != nil {
-		errOutput := strings.TrimSpace(stderrB.String())
-		if errOutput == "" {
-			errOutput = strings.TrimSpace(stdoutB.String())
-		}
+		errOutput := pickCommandErrorOutput(err, stderrB.String(), stdoutB.String())
 		return Result{Status: classifyGoRunError(errOutput), Output: errOutput}
 	}
 
@@ -326,10 +336,7 @@ func runFreeMode(ctx context.Context, code string) Result {
 	cmdRun.Stdout = &stdoutB
 	cmdRun.Stderr = &stderrB
 	if err := cmdRun.Run(); err != nil {
-		errOutput := strings.TrimSpace(stderrB.String())
-		if errOutput == "" {
-			errOutput = strings.TrimSpace(stdoutB.String())
-		}
+		errOutput := pickCommandErrorOutput(err, stderrB.String(), stdoutB.String())
 		return Result{Status: classifyGoRunError(errOutput), Output: errOutput}
 	}
 
