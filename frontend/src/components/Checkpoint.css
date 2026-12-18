@@ -1,16 +1,21 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap");
+@font-face {
+  font-family: "Roboto Mono";
+  src: url("../assets/RobotoMono.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+}
 
 :root {
-  --page: #17161b;
-  --panel: #1f1d24;
-  --line: #453b51;
-  --text: #f0e9f6;
-  --muted: #b5a9c1;
-  --accent: #cdb9ff;
-  --paper: #ebe4f5;
-  --ink: #272031;
-  --mono: "JetBrains Mono", Consolas, monospace;
+  --page: #19191b;
+  --panel: #222225;
+  --line: #49454e;
+  --text: #e6dfed;
+  --muted: #bdb8c4;
+  --accent: #a47aff;
+  --paper: #e3ddea;
+  --ink: #242227;
+  --mono: "Roboto Mono", Consolas, monospace;
 }
 
 * {
@@ -21,7 +26,7 @@ body {
   margin: 0;
   background: var(--page);
   color: var(--text);
-  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  font-family: "Segoe UI", Arial, sans-serif;
 }
 
 .checkpoint-container {
@@ -29,6 +34,7 @@ body {
   flex-direction: column;
   height: 100vh;
   height: 100dvh;
+  background: var(--page) url("../assets/contours.svg") center top / cover fixed no-repeat;
 }
 
 .checkpoint-nav {
@@ -38,16 +44,18 @@ body {
   gap: 16px;
   padding: 12px 24px;
   border-bottom: 1px solid var(--line);
-  background: var(--panel);
+  background: rgba(18, 18, 19, 0.88);
   font: 14px var(--mono);
 }
 
 .checkpoint-brand {
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .level-label {
-  color: var(--muted);
+  color: #e6b800;
+  border: 1px solid #9c7900;
+  padding: 6px 10px;
 }
 
 .checkpoint-content {
@@ -69,13 +77,13 @@ body {
 .title,
 .checkpoint-message h1 {
   margin: 0 0 16px;
-  font: 500 clamp(24px, 3vw, 34px) var(--mono);
+  font: 300 clamp(24px, 3vw, 34px) var(--mono);
   overflow-wrap: anywhere;
 }
 
 .task-sheet {
   padding: clamp(16px, 2vw, 24px);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--paper);
   color: var(--ink);
   line-height: 1.55;
@@ -100,7 +108,7 @@ body {
   margin: 12px 0;
   padding: 12px;
   overflow-x: auto;
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--panel);
   color: var(--text);
   font: 13px/1.5 var(--mono);
@@ -120,7 +128,7 @@ body {
 
 .editor-section {
   border-left: 1px solid var(--line);
-  background: var(--panel);
+  background: #1b1b1e;
 }
 
 .editor-inner,
@@ -141,7 +149,7 @@ body {
   min-height: 36px;
   padding: 6px 14px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--panel);
   color: var(--text);
   font: 13px var(--mono);
@@ -149,9 +157,9 @@ body {
 }
 
 .btn-action-minimal.primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--ink);
+  border-color: #7540ff;
+  background: #6530ff;
+  color: white;
 }
 
 .btn-action-minimal:focus-visible,

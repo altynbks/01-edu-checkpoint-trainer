@@ -3,8 +3,8 @@ import App from "./App";
 
 jest.mock("@monaco-editor/react", () => ({
   __esModule: true,
-  default: ({ onChange }: { onChange: (code: string) => void }) => (
-    <textarea aria-label="Go code" onChange={(event) => onChange(event.target.value)} />
+  default: ({ onChange, value }: { onChange: (code: string) => void; value: string }) => (
+    <textarea aria-label="Go code" value={value} onChange={(event) => onChange(event.target.value)} />
   ),
 }));
 
@@ -33,6 +33,7 @@ test("uses the server's current task and advances only after its Accepted result
   try {
     render(<App />);
     await screen.findByText("Level 01");
+    expect(screen.getByRole("textbox", { name: "Go code" })).toHaveValue("package main\n\nfunc main() {\n}\n");
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /review|demo/i })).not.toBeInTheDocument();
     fireEvent.change(screen.getByRole("textbox", { name: "Go code" }), { target: { value: "submission" } });
@@ -49,6 +50,9 @@ test("uses the server's current task and advances only after its Accepted result
     act(() => jest.advanceTimersByTime(1200));
     expect(screen.getByText("Level 02")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "checknumber" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Go code" })).toHaveValue(
+      'package piscine\n\nfunc CheckNumber(arg string) bool {\n\tpanic("not implemented")\n}\n',
+    );
     expect(globalThis.fetch).toHaveBeenLastCalledWith("/run", expect.objectContaining({
       body: JSON.stringify({ problemId: 1, code: "submission", mode: "submit" }),
     }));

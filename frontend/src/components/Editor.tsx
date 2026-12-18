@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import MonacoEditor, { Monaco } from "@monaco-editor/react";
+import { Problem } from "../data/problems";
+import { starterCode } from "../data/starterCode";
 
 export interface Position {
   level: number;
@@ -14,14 +16,14 @@ export interface AttemptResult {
 }
 
 interface EditorProps {
-  problemId: number;
+  problem: Problem;
   advancing: boolean;
   onResult: (result: AttemptResult) => void;
 }
 
 const editorOptions = {
   fontSize: 14,
-  fontFamily: "'JetBrains Mono', 'Consolas', monospace",
+  fontFamily: "'Roboto Mono', 'Consolas', monospace",
   minimap: { enabled: false },
   automaticLayout: true,
   scrollBeyondLastLine: false,
@@ -45,16 +47,16 @@ function defineTheme(monaco: Monaco) {
     inherit: true,
     rules: [{ token: "", foreground: "ddd9e4" }],
     colors: {
-      "editor.background": "#1f1d24",
-      "editorGutter.background": "#1f1d24",
-      "editorLineNumber.foreground": "#ada3b9",
-      "editorCursor.foreground": "#cdb9ff",
+      "editor.background": "#1b1b1e",
+      "editorGutter.background": "#1b1b1e",
+      "editorLineNumber.foreground": "#a9a1b2",
+      "editorCursor.foreground": "#c5aaff",
     },
   });
 }
 
-export default function Editor({ problemId, advancing, onResult }: EditorProps) {
-  const [code, setCode] = useState("");
+export default function Editor({ problem, advancing, onResult }: EditorProps) {
+  const [code, setCode] = useState(() => starterCode(problem));
   const [loadingAction, setLoadingAction] = useState<"run" | "submit">();
   const activeRequest = useRef<AbortController | null>(null);
   useEffect(() => () => activeRequest.current?.abort(), []);
@@ -69,7 +71,7 @@ export default function Editor({ problemId, advancing, onResult }: EditorProps) 
       const response = await fetch("/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ problemId, code, mode }),
+        body: JSON.stringify({ problemId: problem.id, code, mode }),
         signal: request.signal,
       });
       const result: AttemptResult = await response.json();

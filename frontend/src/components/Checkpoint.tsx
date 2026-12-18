@@ -90,7 +90,7 @@ export default function Checkpoint() {
             </div>
           </section>
           <section className="editor-section" aria-label="Go editor and results">
-            <Editor key={problem.id} problemId={problem.id} advancing={Boolean(next)} onResult={handleResult} />
+            <Editor key={problem.id} problem={problem} advancing={Boolean(next)} onResult={handleResult} />
             <ResultBox output={result} statusRef={statusRef} />
           </section>
         </main>
