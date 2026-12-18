@@ -1,145 +1,99 @@
-import React, { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import MonacoEditor, { Monaco } from "@monaco-editor/react";
+
+export interface Position {
+  level: number;
+  problemId?: number;
+  completed: boolean;
+}
+
+export interface AttemptResult {
+  status: string;
+  output?: string;
+  checkpoint?: Position;
+}
 
 interface EditorProps {
   problemId: number;
-  starterCode: string;
-  onResult: (res: any) => void;
+  advancing: boolean;
+  onResult: (result: AttemptResult) => void;
 }
 
-export default function Editor({ problemId, starterCode, onResult }: EditorProps) {
-  const initialCode = starterCode && starterCode.trim() !== "" ? starterCode : "// Your code here";
-  const [code, setCode] = useState(initialCode);
-  const [loadingAction, setLoadingAction] = useState<"run" | "submit" | null>(null);
-  const envApiUrl = process.env.REACT_APP_API_URL?.replace(/\/$/, "");
-  const isLocalHost = typeof window !== "undefined" && window.location.hostname === "localhost";
-  const apiBaseUrl = envApiUrl || (isLocalHost ? "http://localhost:8080" : "");
+const editorOptions = {
+  fontSize: 14,
+  fontFamily: "'JetBrains Mono', 'Consolas', monospace",
+  minimap: { enabled: false },
+  automaticLayout: true,
+  scrollBeyondLastLine: false,
+  padding: { top: 16, bottom: 16 },
+  renderLineHighlight: "none",
+  glyphMargin: false,
+  folding: false,
+  quickSuggestions: false,
+  suggestOnTriggerCharacters: false,
+  parameterHints: { enabled: false },
+  acceptSuggestionOnEnter: "off",
+  tabCompletion: "off",
+  wordBasedSuggestions: "off",
+  hover: { enabled: false },
+  contextmenu: false,
+} as const;
 
-  const editorOptions: any = {
-    fontSize: 14,
-    fontFamily: "'JetBrains Mono', 'Consolas', monospace",
-    minimap: { enabled: false },
-    automaticLayout: true,
-    scrollBeyondLastLine: false,
-    padding: { top: 16, bottom: 16 },
-    renderLineHighlight: "none",
-    lightbulb: { enabled: false },
-    glyphMargin: false,
-    folding: false,
-    lineDecorationsWidth: 16,
-    lineNumbersMinChars: 3,
-    quickSuggestions: false,
-    suggestOnTriggerCharacters: false,
-    parameterHints: { enabled: false },
-    acceptSuggestionOnEnter: "off",
-    tabCompletion: "off",
-    wordBasedSuggestions: "off",
-    hover: { enabled: false },
-    contextmenu: false,
-  };
+function defineTheme(monaco: Monaco) {
+  monaco.editor.defineTheme("checkpoint", {
+    base: "vs-dark",
+    inherit: true,
+    rules: [{ token: "", foreground: "ddd9e4" }],
+    colors: {
+      "editor.background": "#1f1d24",
+      "editorGutter.background": "#1f1d24",
+      "editorLineNumber.foreground": "#ada3b9",
+      "editorCursor.foreground": "#cdb9ff",
+    },
+  });
+}
 
-  const handleEditorWillMount = (monaco: Monaco) => {
-    monaco.editor.defineTheme("custom-checkpoint-theme", {
-      base: "vs-dark",
-      inherit: true,
-      rules: [{ token: "", foreground: "ddd9e4" }],
-      colors: {
-        "editor.background": "#201f23",
-        "editorGutter.background": "#201f23",
-        "editorLineNumber.foreground": "#a7a0b5",
-        "editor.lineHighlightBackground": "#2d2c33",
-        "editorCursor.foreground": "#d8d2e3",
-      },
-    });
-  };
+export default function Editor({ problemId, advancing, onResult }: EditorProps) {
+  const [code, setCode] = useState("");
+  const [loadingAction, setLoadingAction] = useState<"run" | "submit">();
+  const activeRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => activeRequest.current?.abort(), []);
 
-  const handleAction = async (type: "run" | "submit") => {
-    if (loadingAction) return;
-    if (!apiBaseUrl) {
-      onResult({
-        status: "Configuration Error",
-        output:
-          "API URL is not configured. Set REACT_APP_API_URL in your frontend deployment settings.",
-      });
-      return;
-    }
-
-    setLoadingAction(type);
-    const endpoint = `${apiBaseUrl}/run`;
+  const handleAction = async (mode: "run" | "submit") => {
+    if (activeRequest.current || advancing) return;
+    const request = new AbortController();
+    activeRequest.current = request;
+    setLoadingAction(mode);
 
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch("/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ problemId, code, mode: type }),
+        body: JSON.stringify({ problemId, code, mode }),
+        signal: request.signal,
       });
-
-      const rawBody = await response.text();
-      if (!response.ok) {
-        onResult({
-          status: `HTTP ${response.status}`,
-          output: rawBody || `Request failed: ${endpoint}`,
-        });
-        setLoadingAction(null);
-        return;
-      }
-
-      let data: any;
-      try {
-        data = rawBody ? JSON.parse(rawBody) : { status: "Error", output: "Empty server response." };
-      } catch {
-        onResult({
-          status: "Invalid Response",
-          output: `Server returned non-JSON response from ${endpoint}.`,
-        });
-        setLoadingAction(null);
-        return;
-      }
-
-      setTimeout(() => {
-        onResult(data);
-        setLoadingAction(null);
-      }, 500);
+      const result: AttemptResult = await response.json();
+      if (typeof result?.status !== "string") throw new Error("Invalid result");
+      if (!request.signal.aborted) onResult(result);
     } catch {
-      onResult({ status: "Error", output: `Failed to connect to server: ${endpoint}` });
-      setLoadingAction(null);
+      if (!request.signal.aborted) onResult({ status: "Could not reach the Go runner" });
+    } finally {
+      activeRequest.current = null;
+      if (!request.signal.aborted) setLoadingAction(undefined);
     }
   };
 
   return (
-    <div className="editor-inner-flex">
+    <div className="editor-inner">
       <div className="monaco-frame">
-        <MonacoEditor
-          height="100%"
-          language="go"
-          theme="custom-checkpoint-theme"
-          value={code}
-          onChange={(val) => setCode(val || "")}
-          options={editorOptions}
-          beforeMount={handleEditorWillMount}
-        />
+        <MonacoEditor height="100%" language="go" theme="checkpoint" value={code}
+          onChange={(value) => setCode(value ?? "")} options={editorOptions} beforeMount={defineTheme} />
       </div>
-
-      <div className="editor-controls-panel">
-        {/* Пустой div слева для flex-расположения кнопок справа, или можно убрать */}
-        <div className="controls-left-label"></div> 
-        
-        <div className="controls-buttons">
-          <button
-            className="btn-action-minimal"
-            onClick={() => handleAction("run")}
-            disabled={loadingAction !== null}
-          >
-            {loadingAction === "run" ? <div className="spinner-small"></div> : "Run"}
-          </button>
-          <button
-            className="btn-action-minimal primary"
-            onClick={() => handleAction("submit")}
-            disabled={loadingAction !== null}
-          >
-            {loadingAction === "submit" ? <div className="spinner-small"></div> : "Submit"}
-          </button>
-        </div>
+      <div className="editor-controls">
+        <button className="btn-action-minimal" type="button" onClick={() => handleAction("run")}
+          disabled={Boolean(loadingAction) || advancing}>{loadingAction === "run" ? "Running…" : "Run"}</button>
+        <button className="btn-action-minimal primary" type="button" onClick={() => handleAction("submit")}
+          disabled={Boolean(loadingAction) || advancing}>{loadingAction === "submit" ? "Submitting…" : "Submit"}</button>
       </div>
     </div>
   );

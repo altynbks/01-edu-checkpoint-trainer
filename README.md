@@ -1,57 +1,21 @@
-﻿# 01-edu-checkpoint-trainer
+# 01 Edu Checkpoint Trainer
 
-Интерактивная платформа для решения задач на языке Go. Проект представляет собой песочницу (sandbox), где пользователь может писать код, запускать его в реальном времени и проходить автоматические тесты.
+Write and run Go solutions through the original ten checkpoint levels. The server assigns one original exercise per level. It keeps your progress for this browser and unlocks the next level only when Submit passes the original tests. Run executes a standalone Go program and never advances the checkpoint.
 
-## 🚀 Возможности
-* **Режим Run**: Запуск произвольного кода (автоматически добавляет `package main` и `func main`, если нужно).
-* **Режим Submit**: Проверка кода на наборе тестов с использованием локального пакета `piscine`.
-* **Безопасность**: Ограничение импортов (разрешены только стандартные библиотеки и `z01`).
-* **Изоляция**: Каждая сессия запускается в отдельной временной директории.
+## Start the application
 
----
+Use Go 1.25 or later and Node.js with npm. From the repository root:
 
-## 🛠 Технологический стек
-* **Frontend**: React, TypeScript, Monaco Editor (как в VS Code).
-* **Backend**: Go (Gin Gonic), запуск процессов через `os/exec`.
-* **Инфраструктура**: Go Modules (директива `replace` для работы с локальными пакетами).
+```sh
+cd frontend
+npm ci
+npm run build
+cd ../backend
+go run .
+```
 
----
+Open [127.0.0.1:8080](http://127.0.0.1:8080). The Go server serves the production frontend and runs submissions. During frontend development you can use `npm start` in `frontend/`. The development server proxies requests to port 8080.
 
-## 📂 Структура проекта
-```text
-go-playground/
-├── backend/            # API сервер на Go
-│   ├── handlers/       # Обработчики HTTP запросов
-│   ├── problems/       # База задач и тестов
-│   ├── runner/         # Движок выполнения кода (Sandbox)
-│   └── main.go         # Точка входа бэкенда
-├── src/                # Frontend на React
-│   ├── components/     # UI компоненты (Editor, ResultBox и др.)
-│   ├── data/           # Описание задач на фронтенде
-│   └── App.tsx         # Главный компонент
-└── README.md
+The server stores anonymous progress in `backend/.checkpoint-data/` by default. Set `CHECKPOINT_DATA_DIR` to use another durable directory and `CHECKPOINT_WEB_DIR` if the built frontend is stored elsewhere. Clearing the browser's checkpoint cookie starts a new path at level one. Legacy browser-only progress is not imported.
 
-⚙️ Установка и запуск
-1. Требования
-Установленный Go (версия 1.18+)
-
-Установленный Node.js
-
-2. Запуск бэкенда
-Bash
-cd backend
-go mod tidy
-go run main.go
-Сервер запустится на http://localhost:8080
-
-3. Запуск фронтенда
-Bash
-# В корневом каталоге проекта
-npm install
-npm start
-Приложение откроется на http://localhost:3000
-
-⚠️ Важные замечания
-Безопасность: Движок блокирует системные вызовы и небезопасные импорты на уровне парсера.
-
-Порты: Убедитесь, что порты 8080 и 3000 свободны.
+The server listens on loopback by default. The existing Go runner executes submitted code with its process permissions. Use it locally with trusted code. A public deployment requires an isolated runner for untrusted submissions and durable storage for the checkpoint server.

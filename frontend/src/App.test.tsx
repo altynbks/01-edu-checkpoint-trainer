@@ -1,9 +1,58 @@
-import React from 'react';
-import { render, screen } from '@testing-library/react';
-import App from './App';
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import App from "./App";
 
-test('renders learn react link', () => {
-  render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+jest.mock("@monaco-editor/react", () => ({
+  __esModule: true,
+  default: ({ onChange }: { onChange: (code: string) => void }) => (
+    <textarea aria-label="Go code" onChange={(event) => onChange(event.target.value)} />
+  ),
+}));
+
+const fetchFromBrowser = globalThis.fetch;
+
+afterEach(() => {
+  jest.useRealTimers();
+  globalThis.fetch = fetchFromBrowser;
 });
+
+test("uses the server's current task and advances only after its Accepted result", async () => {
+  jest.useFakeTimers();
+  const response = (payload: unknown) => Promise.resolve({
+    ok: true,
+    json: () => Promise.resolve(payload),
+  } as Response);
+  const first = { level: 1, problemId: 1, completed: false };
+  const second = { level: 2, problemId: 6, completed: false };
+  globalThis.fetch = jest.fn()
+    .mockImplementationOnce(() => response(first))
+    .mockImplementationOnce(() => response({ status: "Run Finished", checkpoint: first }))
+    .mockImplementationOnce(() => response({ status: "Wrong Answer", checkpoint: first }))
+    .mockImplementationOnce(() => response({ status: "Accepted", checkpoint: second }));
+
+  localStorage.setItem("checkpoint.currentLevel", "9");
+  try {
+    render(<App />);
+    await screen.findByText("Level 01");
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /review|demo/i })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", { name: "Go code" }), { target: { value: "submission" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Run" }));
+    await screen.findByText("Run Finished");
+    expect(screen.getByText("Level 01")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    await screen.findByText("Wrong Answer");
+    expect(screen.getByText("Level 01")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    await screen.findByText("Accepted");
+    act(() => jest.advanceTimersByTime(1200));
+    expect(screen.getByText("Level 02")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "checknumber" })).toBeInTheDocument();
+    expect(globalThis.fetch).toHaveBeenLastCalledWith("/run", expect.objectContaining({
+      body: JSON.stringify({ problemId: 1, code: "submission", mode: "submit" }),
+    }));
+  } finally {
+    localStorage.removeItem("checkpoint.currentLevel");
+  }
+}, 20000);

@@ -1,23 +1,16 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap");
 
 :root {
-  --bg-0: #1a191c;
-  --bg-1: #201f23;
-  --bg-2: #26252b;
-  --bg-3: #2d2c33;
-  --line: rgba(220, 214, 230, 0.14);
-  --line-strong: rgba(220, 214, 230, 0.3);
-  --text-main: #ddd9e4;
-  --text-muted: #a7a0b5;
-  --text-bright: #f6f3fb;
-  --accent: #d8d2e3;
-  --accent-soft: rgba(216, 210, 227, 0.16);
-  --success: #84cc16;
-  --error: #fb7185;
-  --shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
-  --font-main: "Space Grotesk", "Segoe UI", sans-serif;
-  --font-code: "JetBrains Mono", "Consolas", monospace;
+  --page: #17161b;
+  --panel: #1f1d24;
+  --line: #453b51;
+  --text: #f0e9f6;
+  --muted: #b5a9c1;
+  --accent: #cdb9ff;
+  --paper: #ebe4f5;
+  --ink: #272031;
+  --mono: "JetBrains Mono", Consolas, monospace;
 }
 
 * {
@@ -26,496 +19,198 @@
 
 body {
   margin: 0;
-  background:
-    radial-gradient(1200px 600px at 110% -20%, rgba(255, 255, 255, 0.05), transparent 45%),
-    radial-gradient(700px 350px at -5% 0%, rgba(255, 255, 255, 0.03), transparent 40%),
-    var(--bg-0);
-  color: var(--text-main);
-  font-family: var(--font-main);
-  overflow: hidden;
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #334854;
-  border-radius: 6px;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
 }
 
 .checkpoint-container {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
 }
 
 .checkpoint-nav {
-  height: 48px;
-  border-bottom: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(45, 44, 51, 0.75), rgba(32, 31, 35, 0.95));
-  backdrop-filter: blur(4px);
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: flex-start;
-  gap: 20px;
-  padding: 0 24px;
-  flex-shrink: 0;
-}
-
-.task-name {
-  color: var(--text-bright);
-  font-weight: 700;
-  font-size: 14px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.progress-track {
-  width: 220px;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(148, 178, 199, 0.16);
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #90869f, var(--accent));
-  box-shadow: 0 0 12px rgba(216, 210, 227, 0.25);
-  transition: width 0.5s ease;
-}
-
-.checkpoint-content {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.problem-section {
-  flex-shrink: 0;
-  padding: 28px 24px;
-  border-right: 0;
-  background: linear-gradient(180deg, rgba(38, 37, 43, 0.9), rgba(32, 31, 35, 0.95));
-  overflow-y: auto;
-  position: relative;
-  border-right: 1px solid var(--line);
-}
-
-.resizer {
-  width: 12px; /* Ширина области захвата */
-  margin-left: -6px;
-  background: transparent;
-  cursor: col-resize; /* Курсор при наведении */
-  flex-shrink: 0;
-  z-index: 100;
-  position: relative;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.resizer:hover,
-.resizer:active {
-  /* При наведении показываем легкую полупрозрачную подсветку */
-  background: var(--accent-soft); 
-  
-  /* Опционально: можно добавить тонкую цветную линию по центру при наведении */
-  border-left: 1px solid var(--accent);
-}
-
-.title {
-  margin: 0 0 16px;
-  color: var(--text-bright);
-  font-weight: 700;
-  font-size: 26px;
-  line-height: 1.2;
-}
-
-.title-container {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 24px;
-}
-
-.task-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, var(--accent), #9f8ba8);
-  color: #1a191c;
-  font-weight: 700;
-  font-size: 14px;
-  flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(216, 210, 227, 0.2);
-}
-
-/* Контейнер описания */
-.description-box {
-  line-height: 1.6;
-  font-size: 15px;
-  color: var(--text-main);
-  padding-right: 10px;
-}
-
-/* Заголовки внутри описания */
-.description-box h2, .description-box h3 {
-  color: var(--text-bright);
-  margin-top: 24px;
-  margin-bottom: 12px;
-  font-family: var(--font-main);
-  font-weight: 600;
-}
-
-.description-box h3 {
-  font-size: 1.1rem;
+  gap: 16px;
+  padding: 12px 24px;
   border-bottom: 1px solid var(--line);
-  padding-bottom: 5px;
+  background: var(--panel);
+  font: 14px var(--mono);
 }
 
-/* Стили для блоков кода (Usage/Example) */
-.description-pre {
-  background-color: #0d0d0f; /* Еще темнее основного фона */
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 16px;
-  margin: 16px 0;
-  overflow-x: auto;
-  position: relative;
-}
-
-.description-pre code {
-  font-family: var(--font-code);
-  font-size: 13.5px;
-  color: #e0def4; /* Приятный пастельный цвет для кода */
-  white-space: pre-wrap;
-}
-
-/* Обычные параграфы */
-.description-text-block p {
-  margin: 8px 0;
-}
-
-/* Скроллбар для описания, если задача длинная */
-.description-box {
-  max-height: 100%;
-  overflow-y: auto;
-}
-
-.description-box::-webkit-scrollbar {
-  width: 4px;
-}
-
-.description-box::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border-radius: 10px;
-}
-.paragraph-separator {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--line), transparent);
-  margin: 4px 0;
-}
-
-.section-divider {
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
-  margin: 8px 0;
-}
-
-.description-text {
-  margin: 0;
-  padding: 0;
-  font-size: 15px;
-  line-height: 1.65;
-  color: var(--text-main);
-}
-
-.function-block {
-  margin: 6px 0;
-  padding: 10px 12px;
-  border-left: 2px solid var(--accent-soft);
-  background: rgba(216, 210, 227, 0.05);
-  border-radius: 4px;
-  font-family: var(--font-code);
-  font-size: 12px;
-  color: var(--text-main);
-  font-weight: 400;
-  white-space: pre-wrap;
-  word-wrap: break-word;
-}
-
-.usage-section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.task-separator {
-  height: 1px;
-  border: 0;
-  margin: 18px 0;
-  background: var(--line);
-}
-
-.usage-label {
-  margin-bottom: 8px;
-  font-family: var(--font-code);
-  font-size: 11px;
-  color: var(--text-muted);
-  letter-spacing: 0.08em;
-}
-
-.usage-code {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 14px 16px;
-  background: rgba(5, 8, 10, 0.8);
-  font-family: var(--font-code);
-  font-size: 12px;
-  line-height: 1.6;
-  color: #c9d6de;
-  white-space: pre-wrap;
-  word-wrap: break-word;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
-}
-
-.code-line {
-  margin: 0;
-  padding: 0;
-  display: block;
-}
-
-.code-line:first-child {
-  color: #a8d8ea;
-}
-
-.code-line:contains("$") {
-  color: var(--accent);
-}
-
-/* Enhanced code block styling */
-.usage-code {
-  position: relative;
-  border: 1px solid rgba(168, 216, 234, 0.15);
-  background: linear-gradient(135deg, rgba(10, 14, 17, 0.85), rgba(15, 20, 25, 0.7));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
-
-.editor-section {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: linear-gradient(180deg, var(--bg-1), var(--bg-2));
-}
-
-.editor-container-inner {
-  flex: 1;
-  min-height: 0;
-}
-
-.editor-inner-flex {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.monaco-frame {
-  flex: 1;
-  position: relative;
-  border-bottom: 1px solid var(--line);
+.checkpoint-brand {
+  font-weight: 500;
 }
 
 .level-label {
-  font-family: var(--font-code);
-  font-size: 11px;
-  letter-spacing: 0.15em;
-  color: var(--text-muted);
-  font-weight: 600;
-  opacity: 0.7;
+  color: var(--muted);
 }
 
-.editor-controls-panel {
-  height: 48px;
-  background: var(--bg-1);
-  border-bottom: 0;
-  z-index: 5;
-  padding: 0 16px;
+.checkpoint-content {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.checkpoint-message,
+.problem-section {
+  padding: 24px;
+}
+
+.problem-section {
+  overflow: auto;
+}
+
+.title,
+.checkpoint-message h1 {
+  margin: 0 0 16px;
+  font: 500 clamp(24px, 3vw, 34px) var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.task-sheet {
+  padding: clamp(16px, 2vw, 24px);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.task-sheet p {
+  margin: 0;
+}
+
+.task-sheet p + p {
+  margin-top: 8px;
+}
+
+.task-sheet h2,
+.task-sheet h3 {
+  margin: 20px 0 8px;
+  font: 500 16px var(--mono);
+}
+
+.task-sheet pre {
+  margin: 12px 0;
+  padding: 12px;
+  overflow-x: auto;
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--text);
+  font: 13px/1.5 var(--mono);
+}
+
+.task-sheet pre:last-child {
+  margin-bottom: 0;
+}
+
+.editor-section,
+.editor-inner {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
 }
 
-.controls-left-label {
-  font-family: var(--font-code);
-  font-size: 11px;
-  color: var(--text-muted);
-  letter-spacing: 0.1em;
+.editor-section {
+  border-left: 1px solid var(--line);
+  background: var(--panel);
 }
 
-.controls-buttons {
+.editor-inner,
+.monaco-frame {
+  flex: 1;
+  min-height: 0;
+}
+
+.editor-controls {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
 }
 
 .btn-action-minimal {
-  height: 30px;
-  min-width: 86px;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  padding: 0 14px;
-  background: transparent;
-  color: var(--text-main);
-  font-family: var(--font-code);
-  font-size: 12px;
-  font-weight: 500;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--text);
+  font: 13px var(--mono);
   cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.btn-action-minimal:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--text-bright);
-  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
 .btn-action-minimal.primary {
-  border-color: transparent;
-  background: linear-gradient(135deg, #3a3642, #4a4554);
-  color: #f6f3fb;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--ink);
 }
 
-.btn-action-minimal.primary:hover:not(:disabled) {
-  filter: brightness(1.1);
-  box-shadow: 0 0 0 4px var(--accent-soft);
+.btn-action-minimal:focus-visible,
+.console-output:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .btn-action-minimal:disabled {
   opacity: 0.65;
-  cursor: not-allowed;
+  cursor: default;
 }
 
-.spinner-small {
-  width: 14px;
-  height: 14px;
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  border-top-color: currentColor;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-  margin: 0 auto;
-}
-
-.result-container-inner {
-  height: 210px;
-  background: #17161a;
+.result-container {
   border-top: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
+  background: var(--page);
 }
 
 .result-header {
-  height: 38px;
-  padding: 0 14px;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  font-family: var(--font-code);
-  font-size: 12px;
-  color: var(--text-muted);
-  background: rgba(0, 0, 0, 0.15);
+  padding: 10px 12px;
+  color: var(--muted);
+  font: 13px var(--mono);
 }
 
 .console-output {
-  padding: 16px;
-  font-family: var(--font-code);
-  font-size: 13px;
-  line-height: 1.56;
-  color: #c4d0d8;
-  white-space: pre-wrap;
-  overflow-y: auto;
-  flex: 1;
-  background: transparent;
-}
-
-.completion-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(12, 11, 14, 0.74);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  backdrop-filter: blur(3px);
-}
-
-.completion-modal {
-  width: min(92vw, 460px);
-  border: 1px solid var(--line-strong);
-  border-radius: 14px;
-  padding: 24px 22px;
-  background: linear-gradient(180deg, rgba(38, 37, 43, 0.98), rgba(26, 25, 28, 0.98));
-  box-shadow: var(--shadow);
-}
-
-.completion-title {
-  margin: 0 0 10px;
-  font-family: var(--font-main);
-  font-size: 24px;
-  line-height: 1.2;
-  color: var(--text-bright);
-}
-
-.completion-text {
+  max-height: 28vh;
+  overflow: auto;
   margin: 0;
-  color: var(--text-muted);
-  font-size: 14px;
-  line-height: 1.5;
+  padding: 0 12px 12px;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px/1.55 var(--mono);
 }
 
-.completion-btn {
-  margin-top: 18px;
-  min-width: 140px;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+@media (max-width: 760px) {
+  .checkpoint-nav,
+  .problem-section,
+  .checkpoint-message {
+    padding-inline: 12px;
   }
-}
 
-@media (max-width: 1000px) {
   .checkpoint-content {
-    flex-direction: column;
+    display: block;
+    overflow-y: auto;
   }
 
   .problem-section {
-    width: 100% !important;
-    max-height: 38vh;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
+    overflow: visible;
+    padding-block: 16px;
   }
-  
-  .resizer {
-    display: none;
-    margin-left: 0;
+
+  .editor-section {
+    border-left: 0;
+    border-top: 1px solid var(--line);
   }
-  
-  .result-container-inner {
-    height: 210px;
-    background: #1a191c; /* Сделал чуть темнее или таким же как bg-0 */
-    border-top: 1px solid var(--line); /* Оставляем тонкую линию или ставим 0, если нужно полное слияние */
-    display: flex;
-    flex-direction: column;
+
+  .monaco-frame {
+    height: clamp(240px, 44dvh, 440px);
+    flex: none;
   }
 }

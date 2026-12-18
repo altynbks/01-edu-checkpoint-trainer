@@ -2,7 +2,7 @@ import Checkpoint from "./components/Checkpoint";
 import "./App.css";
 
 // --- ГЛОБАЛЬНЫЙ ФИКС ОШИБКИ RESIZEOBSERVER ---
-if (typeof window !== "undefined") {
+if (typeof window !== "undefined" && window.ResizeObserver) {
   // 1. Подавление через классический обработчик ошибок
   const errorHandler = (e: ErrorEvent) => {
     if (

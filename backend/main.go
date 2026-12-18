@@ -5,11 +5,12 @@ import (
 	"go-playground/problems"
 	"go-playground/runner"
 	"log"
+	"net"
+	"net/http"
 	"os"
 	"time"
 
 	_ "github.com/01-edu/z01"
-	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
 
@@ -29,24 +30,39 @@ func warmupRunner() {
 }
 
 func main() {
+	dataDir := os.Getenv("CHECKPOINT_DATA_DIR")
+	if dataDir == "" {
+		dataDir = ".checkpoint-data"
+	}
+	checkpoint, err := handlers.NewCheckpoint(dataDir)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	r := gin.Default()
+	r.GET("/api/checkpoint", checkpoint.Status)
+	r.POST("/run", checkpoint.Submit)
+	r.POST("/api/submit", checkpoint.Submit)
 
-	// Конфигурация CORS (для фронтенда)
-	config := cors.DefaultConfig()
-	config.AllowAllOrigins = true
-	config.AllowHeaders = []string{"Origin", "Content-Length", "Content-Type"}
-	r.Use(cors.New(config))
-
-	// Единый обработчик для RUN и SUBMIT
-	r.POST("/api/submit", handlers.Submit)
-	r.POST("/run", handlers.Submit)
+	webDir := os.Getenv("CHECKPOINT_WEB_DIR")
+	if webDir == "" {
+		webDir = "../frontend/build"
+	}
+	files := http.FileServer(http.Dir(webDir))
+	r.NoRoute(func(c *gin.Context) {
+		if c.Request.Method == http.MethodGet || c.Request.Method == http.MethodHead {
+			files.ServeHTTP(c.Writer, c.Request)
+		}
+	})
 
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
 	}
-
+	host := os.Getenv("CHECKPOINT_HOST")
+	if host == "" {
+		host = "127.0.0.1"
+	}
 	go warmupRunner()
-
-	r.Run(":" + port)
+	log.Fatal(r.Run(net.JoinHostPort(host, port)))
 }
