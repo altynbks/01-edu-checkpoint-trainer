@@ -2,6 +2,7 @@ import { randomBytes, randomInt } from "node:crypto";
 
 const groups = [[1, 5], [6, 12], [13, 21], [22, 32], [33, 44], [45, 48], [49, 52], [53, 56], [57, 58], [59, 60]];
 const sessionAge = 365 * 24 * 60 * 60;
+const examDuration = 2 * 60 * 60 * 1000;
 const sessionCookie = "checkpoint_session";
 const releaseLock = "if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) end return 0";
 const advanceCheckpoint = `
@@ -34,21 +35,34 @@ function sessionID(request) {
 
 function position(state) {
   if (state.index === groups.length) return { level: groups.length, completed: true };
-  return { level: state.index + 1, problemId: state.path[state.index], completed: false };
+  const current = { level: state.index + 1, problemId: state.path[state.index], completed: false };
+  if (state.expiresAt) {
+    const serverNow = Date.now();
+    return { ...current, expiresAt: state.expiresAt, serverNow, expired: serverNow >= state.expiresAt };
+  }
+  return current;
 }
 
 function reply(payload, status = 200, headers = {}) {
   return Response.json(payload, { status, headers: { "Cache-Control": "no-store", ...headers } });
 }
 
-export async function checkpoint(request) {
+export async function checkpoint(request, restart = false) {
   try {
     const id = sessionID(request);
     const stored = id ? await redis("GET", `checkpoint:${id}`) : null;
-    if (stored) return reply(position(JSON.parse(stored)));
+    if (stored) {
+      const current = position(JSON.parse(stored));
+      if (!restart) return reply(current);
+      if (!current.expired && !current.completed) return reply(current, 409);
+    }
 
     const newID = randomBytes(24).toString("hex");
-    const state = { index: 0, path: groups.map(([first, last]) => randomInt(first, last + 1)) };
+    const state = {
+      index: 0,
+      path: groups.map(([first, last]) => randomInt(first, last + 1)),
+      expiresAt: Date.now() + examDuration,
+    };
     await redis("SET", `checkpoint:${newID}`, JSON.stringify(state), "EX", sessionAge);
     return reply(position(state), 200, {
       "Set-Cookie": `${sessionCookie}=${newID}; Path=/; Max-Age=${sessionAge}; HttpOnly; Secure; SameSite=Strict`,
@@ -94,18 +108,21 @@ export async function attempt(request, judge) {
     if (!stored) return reply({ status: "Reload to resume your checkpoint" }, 409);
     const state = JSON.parse(stored);
     const current = position(state);
+    if (current.expired) return reply({ status: "Time expired", checkpoint: current }, 409);
     if (current.completed || current.problemId !== submission.problemId) {
       return reply({ status: "Checkpoint changed", checkpoint: current }, 409);
     }
 
     const result = await judge(submission);
+    const afterJudge = position(state);
+    if (afterJudge.expired) return reply({ status: "Time expired", checkpoint: afterJudge }, 409);
     if (submission.mode === "submit" && result.status === "Accepted") {
       const next = { ...state, index: state.index + 1 };
       const saved = await redis("EVAL", advanceCheckpoint, 2, lock, key, token, stored, JSON.stringify(next));
       if (saved !== 1) return reply({ status: "Could not save your checkpoint. Reload and try again." }, 409);
       return reply({ ...result, checkpoint: position(next) });
     }
-    return reply({ ...result, checkpoint: current });
+    return reply({ ...result, checkpoint: afterJudge });
   } catch (error) {
     console.error(error.message);
     return reply({ status: "The checkpoint service is temporarily unavailable" }, 503);

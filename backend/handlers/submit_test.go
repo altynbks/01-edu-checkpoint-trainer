@@ -50,7 +50,8 @@ func TestCheckpointProgression(t *testing.T) {
 	if err := json.Unmarshal(initial.Body.Bytes(), &first); err != nil {
 		t.Fatal(err)
 	}
-	if first.Level != 1 || first.ProblemID < 1 || first.ProblemID > 5 || first.Completed {
+	if first.Level != 1 || first.ProblemID < 1 || first.ProblemID > 5 || first.Completed ||
+		first.Expired || first.ExpiresAt <= first.ServerNow {
 		t.Fatalf("invalid starting position: %+v", first)
 	}
 	cookie := initial.Result().Cookies()[0]
@@ -73,6 +74,8 @@ func TestCheckpointProgression(t *testing.T) {
 		if err := json.Unmarshal(w.Body.Bytes(), &response); err != nil {
 			t.Fatal(err)
 		}
+		// The response reports the current server time even when progress stays the same.
+		response.Checkpoint.ServerNow = first.ServerNow
 		if w.Code != http.StatusOK || response.Checkpoint != first || response.Tests != nil {
 			t.Fatalf("attempt changed progress or exposed tests: %s", w.Body.String())
 		}

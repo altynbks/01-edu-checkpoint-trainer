@@ -52,6 +52,14 @@ body {
   font-weight: 400;
 }
 
+.checkpoint-indicators {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .level-label {
   color: #e6b800;
   border: 1px solid #9c7900;

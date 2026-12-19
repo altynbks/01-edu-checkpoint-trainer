@@ -57,8 +57,10 @@ test("uses the server's current task and advances only after its Accepted result
     expect(globalThis.fetch).toHaveBeenLastCalledWith("/run", expect.objectContaining({
       body: JSON.stringify({ problemId: 1, code: "submission", mode: "submit" }),
     }));
+    expect(localStorage.getItem("checkpoint.draft.legacy.1")).toBe("submission");
   } finally {
     localStorage.removeItem("checkpoint.currentLevel");
+    localStorage.removeItem("checkpoint.draft.legacy.1");
   }
 }, 20000);
 
@@ -72,4 +74,31 @@ test("reports a missing API when the host returns the frontend HTML", async () =
   render(<App />);
   await screen.findByText("The checkpoint API is unavailable on this site.");
   expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+});
+
+test("restores a timed exam draft and can start a new exam after expiry", async () => {
+  jest.useFakeTimers();
+  const serverNow = Date.now();
+  const first = { level: 1, problemId: 1, completed: false, serverNow, expiresAt: serverNow + 1000 };
+  const fresh = { ...first, expiresAt: serverNow + 7200000 };
+  const response = (position: typeof first) => Promise.resolve({
+    ok: true,
+    headers: new Headers({ "Content-Type": "application/json" }),
+    json: () => Promise.resolve(position),
+  } as Response);
+  globalThis.fetch = jest.fn().mockImplementationOnce(() => response(first))
+    .mockImplementationOnce(() => response(fresh));
+  const draftKey = `checkpoint.draft.${first.expiresAt}.1`;
+  localStorage.setItem(draftKey, "saved draft");
+  try {
+    render(<App />);
+    expect(await screen.findByRole("textbox", { name: "Go code" })).toHaveValue("saved draft");
+    act(() => jest.advanceTimersByTime(1250));
+    expect(screen.getByRole("heading", { name: "Time expired" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Start new exam" }));
+    expect(await screen.findByRole("textbox", { name: "Go code" })).toHaveValue("package main\n\nfunc main() {\n}\n");
+    expect(globalThis.fetch).toHaveBeenLastCalledWith("/api/checkpoint", { method: "POST" });
+  } finally {
+    localStorage.removeItem(draftKey);
+  }
 });

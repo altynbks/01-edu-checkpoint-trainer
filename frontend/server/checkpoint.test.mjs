@@ -43,6 +43,10 @@ test("persists progress and rejects duplicate and out-of-order attempts", async 
   const accepted = async () => ({ status: "Accepted" });
 
   assert.equal(first.level, 1);
+  assert.equal(first.expired, false);
+  assert.ok(first.expiresAt > first.serverNow);
+  const restart = () => checkpoint(new Request(`${base}/api/checkpoint`, { method: "POST", headers }), true);
+  assert.equal((await restart()).status, 409);
   assert.equal((await submit(60, "submit", accepted)).status, 409);
   assert.equal((await (await submit(first.problemId, "run", accepted)).json()).checkpoint.level, 1);
   assert.equal((await (await submit(first.problemId, "submit", async () => ({ status: "Wrong Answer" }))).json()).checkpoint.level, 1);
@@ -60,4 +64,18 @@ test("persists progress and rejects duplicate and out-of-order attempts", async 
   assert.equal((await (await pending).json()).checkpoint.level, 2);
   assert.equal((await submit(first.problemId, "submit", accepted)).status, 409);
   assert.equal((await (await checkpoint(new Request(`${base}/api/checkpoint`, { headers }))).json()).level, 2);
+
+  const savedKey = [...store.keys()].find(key => key.startsWith("checkpoint:"));
+  const saved = JSON.parse(store.get(savedKey));
+  const expiration = await submit(saved.path[saved.index], "submit", async () => {
+    t.mock.method(Date, "now", () => saved.expiresAt);
+    return { status: "Accepted" };
+  });
+  assert.equal(expiration.status, 409);
+  assert.equal((await expiration.json()).checkpoint.expired, true);
+  assert.equal(JSON.parse(store.get(savedKey)).index, saved.index);
+  assert.equal((await submit(saved.path[saved.index], "run", () => assert.fail("Expired run"))).status, 409);
+  const restarted = await restart();
+  assert.ok(restarted.headers.get("set-cookie"));
+  assert.equal((await restarted.json()).level, 1);
 });

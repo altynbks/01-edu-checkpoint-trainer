@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"go-playground/problems"
@@ -24,21 +25,30 @@ var groups = [][2]int{
 }
 
 type savedCheckpoint struct {
-	Path  []int `json:"path"`
-	Index int   `json:"index"`
+	Path      []int `json:"path"`
+	Index     int   `json:"index"`
+	ExpiresAt int64 `json:"expiresAt,omitempty"`
 }
 
 type position struct {
-	Level     int  `json:"level"`
-	ProblemID int  `json:"problemId,omitempty"`
-	Completed bool `json:"completed"`
+	Level     int   `json:"level"`
+	ProblemID int   `json:"problemId,omitempty"`
+	Completed bool  `json:"completed"`
+	ExpiresAt int64 `json:"expiresAt,omitempty"`
+	ServerNow int64 `json:"serverNow,omitempty"`
+	Expired   bool  `json:"expired,omitempty"`
 }
 
 func (s savedCheckpoint) position() position {
 	if s.Index == len(s.Path) {
 		return position{Level: len(s.Path), Completed: true}
 	}
-	return position{Level: s.Index + 1, ProblemID: s.Path[s.Index]}
+	current := position{Level: s.Index + 1, ProblemID: s.Path[s.Index], ExpiresAt: s.ExpiresAt}
+	if s.ExpiresAt != 0 {
+		current.ServerNow = time.Now().UnixMilli()
+		current.Expired = current.ServerNow >= s.ExpiresAt
+	}
+	return current
 }
 
 type Checkpoint struct {
@@ -104,8 +114,18 @@ func (h *Checkpoint) Status(c *gin.Context) {
 
 	id, _ := c.Cookie(sessionCookie)
 	saved, err := h.load(id)
+	if err == nil && c.Request.Method == http.MethodPost {
+		current := saved.position()
+		if !current.Expired && !current.Completed {
+			c.JSON(http.StatusConflict, current)
+			return
+		}
+		saved = savedCheckpoint{}
+		err = os.ErrNotExist
+	}
 	if errors.Is(err, os.ErrNotExist) {
 		id = rand.Text()
+		saved.ExpiresAt = time.Now().Add(2 * time.Hour).UnixMilli()
 		for _, group := range groups {
 			saved.Path = append(saved.Path, group[0]+randv2.IntN(group[1]-group[0]+1))
 		}
@@ -153,6 +173,11 @@ func (h *Checkpoint) Submit(c *gin.Context) {
 		return
 	}
 	current := saved.position()
+	if current.Expired {
+		h.mu.Unlock()
+		c.JSON(http.StatusConflict, gin.H{"status": "Time expired", "checkpoint": current})
+		return
+	}
 	if current.Completed || req.ProblemID != current.ProblemID {
 		h.mu.Unlock()
 		c.JSON(http.StatusConflict, gin.H{"status": "Checkpoint changed", "checkpoint": current})
@@ -172,6 +197,10 @@ func (h *Checkpoint) Submit(c *gin.Context) {
 	}()
 
 	result := h.run(req.Code, problems.Problems[current.ProblemID], req.Mode)
+	if current = saved.position(); current.Expired {
+		c.JSON(http.StatusConflict, gin.H{"status": "Time expired", "checkpoint": current})
+		return
+	}
 	if req.Mode == "submit" && result.Status == "Accepted" {
 		saved.Index++
 		h.mu.Lock()

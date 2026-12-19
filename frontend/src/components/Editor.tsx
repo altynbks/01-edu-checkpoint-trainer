@@ -7,6 +7,9 @@ export interface Position {
   level: number;
   problemId?: number;
   completed: boolean;
+  expiresAt?: number;
+  serverNow?: number;
+  expired?: boolean;
 }
 
 export interface AttemptResult {
@@ -18,6 +21,7 @@ export interface AttemptResult {
 interface EditorProps {
   problem: Problem;
   advancing: boolean;
+  draftKey: string;
   onResult: (result: AttemptResult) => void;
 }
 
@@ -55,8 +59,14 @@ function defineTheme(monaco: Monaco) {
   });
 }
 
-export default function Editor({ problem, advancing, onResult }: EditorProps) {
-  const [code, setCode] = useState(() => starterCode(problem));
+export default function Editor({ problem, advancing, draftKey, onResult }: EditorProps) {
+  const [code, setCode] = useState(() => {
+    try {
+      return localStorage.getItem(draftKey) ?? starterCode(problem);
+    } catch {
+      return starterCode(problem);
+    }
+  });
   const [loadingAction, setLoadingAction] = useState<"run" | "submit">();
   const activeRequest = useRef<AbortController | null>(null);
   useEffect(() => () => activeRequest.current?.abort(), []);
@@ -89,7 +99,15 @@ export default function Editor({ problem, advancing, onResult }: EditorProps) {
     <div className="editor-inner">
       <div className="monaco-frame">
         <MonacoEditor height="100%" language="go" theme="checkpoint" value={code}
-          onChange={(value) => setCode(value ?? "")} options={editorOptions} beforeMount={defineTheme} />
+          onChange={(value) => {
+            const draft = value ?? "";
+            setCode(draft);
+            try {
+              localStorage.setItem(draftKey, draft);
+            } catch {
+              // The editor remains usable when browser storage is unavailable.
+            }
+          }} options={editorOptions} beforeMount={defineTheme} />
       </div>
       <div className="editor-controls">
         <button className="btn-action-minimal" type="button" onClick={() => handleAction("run")}
