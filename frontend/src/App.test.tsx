@@ -52,7 +52,7 @@ test("uses the server's current task and advances only after its Accepted result
     expect(screen.getByText("Level 02")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "checknumber" })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Go code" })).toHaveValue(
-      'package piscine\n\nfunc CheckNumber(arg string) bool {\n\tpanic("not implemented")\n}\n',
+      'package piscine\n\nfunc CheckNumber(arg string) bool {\n\t// Write your code here\n}\n',
     );
     expect(globalThis.fetch).toHaveBeenLastCalledWith("/run", expect.objectContaining({
       body: JSON.stringify({ problemId: 1, code: "submission", mode: "submit" }),
