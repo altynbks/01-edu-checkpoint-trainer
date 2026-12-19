@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import MonacoEditor, { Monaco } from "@monaco-editor/react";
+import { RefObject, useEffect, useRef, useState } from "react";
+import MonacoEditor, { Monaco, OnMount } from "@monaco-editor/react";
 import { Problem } from "../data/problems";
 import { starterCode } from "../data/starterCode";
 
@@ -16,12 +16,16 @@ export interface AttemptResult {
   status: string;
   output?: string;
   checkpoint?: Position;
+  diagnosticFile?: "main.go" | "solution.go";
 }
+
+export type CodeEditor = Parameters<OnMount>[0];
 
 interface EditorProps {
   problem: Problem;
   advancing: boolean;
   draftKey: string;
+  editorRef: RefObject<CodeEditor | null>;
   onResult: (result: AttemptResult) => void;
 }
 
@@ -59,7 +63,7 @@ function defineTheme(monaco: Monaco) {
   });
 }
 
-export default function Editor({ problem, advancing, draftKey, onResult }: EditorProps) {
+export default function Editor({ problem, advancing, draftKey, editorRef, onResult }: EditorProps) {
   const [code, setCode] = useState(() => {
     try {
       return localStorage.getItem(draftKey) ?? starterCode(problem);
@@ -69,7 +73,10 @@ export default function Editor({ problem, advancing, draftKey, onResult }: Edito
   });
   const [loadingAction, setLoadingAction] = useState<"run" | "submit">();
   const activeRequest = useRef<AbortController | null>(null);
-  useEffect(() => () => activeRequest.current?.abort(), []);
+  useEffect(() => () => {
+    activeRequest.current?.abort();
+    editorRef.current = null;
+  }, [editorRef]);
 
   const handleAction = async (mode: "run" | "submit") => {
     if (activeRequest.current || advancing) return;
@@ -86,6 +93,10 @@ export default function Editor({ problem, advancing, draftKey, onResult }: Edito
       });
       const result: AttemptResult = await response.json();
       if (typeof result?.status !== "string") throw new Error("Invalid result");
+      if (result.status === "Compilation Error") {
+        result.diagnosticFile = mode === "submit" && starterCode(problem).startsWith("package piscine")
+          ? "solution.go" : "main.go";
+      }
       if (!request.signal.aborted) onResult(result);
     } catch {
       if (!request.signal.aborted) onResult({ status: "Could not reach the Go runner" });
@@ -97,8 +108,15 @@ export default function Editor({ problem, advancing, draftKey, onResult }: Edito
 
   return (
     <div className="editor-inner">
-      <div className="monaco-frame">
+      <div className="monaco-frame" onKeyDownCapture={(event) => {
+        if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey) ||
+          event.shiftKey || event.altKey || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat) void handleAction("run");
+      }}>
         <MonacoEditor height="100%" language="go" theme="checkpoint" value={code}
+          onMount={(editor) => { editorRef.current = editor; }}
           onChange={(value) => {
             const draft = value ?? "";
             setCode(draft);
@@ -111,6 +129,7 @@ export default function Editor({ problem, advancing, draftKey, onResult }: Edito
       </div>
       <div className="editor-controls">
         <button className="btn-action-minimal" type="button" onClick={() => handleAction("run")}
+          title="Run (Ctrl+Enter or ⌘+Enter)" aria-keyshortcuts="Control+Enter Meta+Enter"
           disabled={Boolean(loadingAction) || advancing}>{loadingAction === "run" ? "Running…" : "Run"}</button>
         <button className="btn-action-minimal primary" type="button" onClick={() => handleAction("submit")}
           disabled={Boolean(loadingAction) || advancing}>{loadingAction === "submit" ? "Submitting…" : "Submit"}</button>

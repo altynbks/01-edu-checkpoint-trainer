@@ -70,7 +70,24 @@ body {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.panel-divider {
+  background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.panel-divider:hover,
+.panel-divider:focus-visible,
+.panel-divider:active {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: 3px 100%;
+}
+
+.panel-divider:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .checkpoint-message,
@@ -135,7 +152,6 @@ body {
 }
 
 .editor-section {
-  border-left: 1px solid var(--line);
   background: #1b1b1e;
 }
 
@@ -203,6 +219,20 @@ body {
   font: 13px/1.55 var(--mono);
 }
 
+.diagnostic-location {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #c5aaff;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.diagnostic-location:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
 @media (max-width: 760px) {
   .checkpoint-nav,
   .problem-section,
@@ -215,13 +245,16 @@ body {
     overflow-y: auto;
   }
 
+  .panel-divider {
+    display: none;
+  }
+
   .problem-section {
     overflow: visible;
     padding-block: 16px;
   }
 
   .editor-section {
-    border-left: 0;
     border-top: 1px solid var(--line);
   }
 

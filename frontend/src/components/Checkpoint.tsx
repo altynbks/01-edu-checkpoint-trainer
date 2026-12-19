@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import Editor, { AttemptResult, Position } from "./Editor";
+import Editor, { AttemptResult, CodeEditor, Position } from "./Editor";
 import ResultBox from "./ResultBox";
 import { problems } from "../data/problems";
 import "./Checkpoint.css";
 
 type ExamPosition = Position & { clientDeadline?: number };
+const panelWidthKey = "checkpoint.problemPanelWidth";
 
 function withDeadline(position: Position): ExamPosition {
   if (!position.expiresAt || !position.serverNow) return position;
@@ -23,8 +24,18 @@ export default function Checkpoint() {
   const [result, setResult] = useState<AttemptResult>();
   const [next, setNext] = useState<ExamPosition>();
   const [restarting, setRestarting] = useState(false);
+  const [problemWidth, setProblemWidth] = useState(() => {
+    try {
+      const stored = Number(localStorage.getItem(panelWidthKey));
+      if (Number.isInteger(stored) && stored >= 30 && stored <= 70) return stored;
+    } catch {
+      // Use the default layout when browser storage is unavailable.
+    }
+    return 50;
+  });
   const [, updateClock] = useState(0);
   const statusRef = useRef<HTMLDivElement>(null);
+  const editorRef = useRef<CodeEditor>(null);
   const deadline = position?.clientDeadline;
   const seconds = deadline === undefined ? undefined : Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
   const expired = !next && (position?.expired || seconds === 0);
@@ -106,6 +117,26 @@ export default function Checkpoint() {
 
   const problem = problems.find((item) => item.id === position?.problemId);
   const draftKey = `checkpoint.draft.${position?.expiresAt ?? "legacy"}.${problem?.id}`;
+  const resizePanels = (width: number) => {
+    const bounded = Math.min(70, Math.max(30, width));
+    setProblemWidth(bounded);
+    try {
+      localStorage.setItem(panelWidthKey, String(bounded));
+    } catch {
+      // Resizing still works when browser storage is unavailable.
+    }
+  };
+
+  const goToCode = (lineNumber: number, column: number) => {
+    const editor = editorRef.current;
+    const model = editor?.getModel();
+    if (!editor || !model) return;
+    const target = model.validatePosition({ lineNumber, column });
+    editor.revealPositionInCenter(target);
+    editor.setPosition(target);
+    editor.focus();
+    editor.getDomNode()?.scrollIntoView({ block: "nearest" });
+  };
 
   return (
     <div className="checkpoint-container">
@@ -125,8 +156,10 @@ export default function Checkpoint() {
           {loadError && <p role="status">{loadError}</p>}
         </main>
       ) : problem ? (
-        <main className="checkpoint-content">
-          <section className="problem-section">
+        <main className="checkpoint-content" style={{
+          gridTemplateColumns: `minmax(0, ${problemWidth}fr) 10px minmax(0, ${100 - problemWidth}fr)`,
+        }}>
+          <section className="problem-section" id="problem-panel">
             <h1 className="title">{problem.title}</h1>
             <div className="task-sheet">
               {problem.description.split(/(```[\s\S]*?```)/g).map((part, index) => {
@@ -143,9 +176,38 @@ export default function Checkpoint() {
               })}
             </div>
           </section>
+          <div className="panel-divider" role="separator" tabIndex={0}
+            aria-label="Task panel width" aria-orientation="vertical" aria-controls="problem-panel"
+            aria-valuemin={30} aria-valuemax={70} aria-valuenow={problemWidth}
+            aria-valuetext={`${problemWidth}%`}
+            onPointerDown={(event) => {
+              if (event.button !== 0) return;
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerMove={(event) => {
+              if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+              const bounds = event.currentTarget.parentElement?.getBoundingClientRect();
+              if (bounds && bounds.width > 10) {
+                resizePanels(Math.round(100 * (event.clientX - bounds.left - 5) / (bounds.width - 10)));
+              }
+            }}
+            onKeyDown={(event) => {
+              let width: number;
+              switch (event.key) {
+                case "ArrowLeft": width = problemWidth - 5; break;
+                case "ArrowRight": width = problemWidth + 5; break;
+                case "Home": width = 30; break;
+                case "End": width = 70; break;
+                default: return;
+              }
+              event.preventDefault();
+              resizePanels(width);
+            }}
+          />
           <section className="editor-section" aria-label="Go editor and results">
-            <Editor key={draftKey} draftKey={draftKey} problem={problem} advancing={Boolean(next)} onResult={handleResult} />
-            <ResultBox output={result} statusRef={statusRef} />
+            <Editor key={draftKey} draftKey={draftKey} problem={problem} advancing={Boolean(next)}
+              editorRef={editorRef} onResult={handleResult} />
+            <ResultBox output={result} statusRef={statusRef} onGoTo={goToCode} />
           </section>
         </main>
       ) : (
