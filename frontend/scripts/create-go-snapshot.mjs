@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { Sandbox } from "@vercel/sandbox";
 
 const releases = await fetch("https://go.dev/dl/?mode=json&include=all").then(response => response.json());
@@ -14,7 +15,11 @@ async function run(cmd, args, sudo = false) {
 }
 
 try {
-  await run("curl", ["--fail", "--silent", "--show-error", "--location", `https://go.dev/dl/${archive.filename}`, "--output", "/tmp/go.tar.gz"]);
+  const response = await fetch(`https://go.dev/dl/${archive.filename}`);
+  if (!response.ok) throw new Error(`Go download failed: ${response.status}`);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (createHash("sha256").update(bytes).digest("hex") !== archive.sha256) throw new Error("Go checksum mismatch");
+  await sandbox.writeFiles([{ path: "/tmp/go.tar.gz", content: bytes }]);
   await run("bash", ["-c", 'printf "%s  /tmp/go.tar.gz\n" "$1" | sha256sum --check --status', "verify", archive.sha256]);
   await run("mkdir", ["-p", "/opt/checkpoint"], true);
   await run("tar", ["-xzf", "/tmp/go.tar.gz", "-C", "/opt/checkpoint"], true);
