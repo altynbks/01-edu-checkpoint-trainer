@@ -6,7 +6,7 @@ import "./Checkpoint.css";
 
 export default function Checkpoint() {
   const [position, setPosition] = useState<Position>();
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [reload, setReload] = useState(0);
   const [result, setResult] = useState<AttemptResult>();
   const [next, setNext] = useState<Position>();
@@ -16,6 +16,10 @@ export default function Checkpoint() {
     const request = new AbortController();
     fetch("/api/checkpoint", { signal: request.signal })
       .then(async (response) => {
+        if (response.status === 404 || response.headers.get("content-type")?.includes("text/html")) {
+          if (!request.signal.aborted) setLoadError("The checkpoint API is unavailable on this site.");
+          return;
+        }
         if (!response.ok) throw new Error("Checkpoint unavailable");
         const data: Position = await response.json();
         if (!data.completed && !problems.some((problem) => problem.id === data.problemId)) {
@@ -24,7 +28,7 @@ export default function Checkpoint() {
         if (!request.signal.aborted) setPosition(data);
       })
       .catch(() => {
-        if (!request.signal.aborted) setLoadError(true);
+        if (!request.signal.aborted) setLoadError("Could not load your checkpoint.");
       });
     return () => request.abort();
   }, [reload]);
@@ -96,10 +100,10 @@ export default function Checkpoint() {
         </main>
       ) : (
         <main className="checkpoint-message">
-          <p role="status">{loadError ? "Could not load your checkpoint." : "Loading checkpoint…"}</p>
+          <p role="status">{loadError || "Loading checkpoint…"}</p>
           {loadError && (
             <button className="btn-action-minimal" type="button" onClick={() => {
-              setLoadError(false);
+              setLoadError("");
               setReload((value) => value + 1);
             }}>Retry</button>
           )}

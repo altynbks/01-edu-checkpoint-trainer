@@ -4,11 +4,19 @@ export interface Problem {
   description: string;
 }
 
+const printRuneImport = `Use z01.PrintRune to write characters to standard output.
+
+\`\`\`go
+import "github.com/01-edu/z01"
+\`\`\``;
+
 export const problems: Problem[] = [
   {
     id: 1,
     title: "only1",
     description: `Write a program that displays a 1 character on the standard output and nothing else.
+
+${printRuneImport}
 
 ### Usage
 
@@ -26,6 +34,8 @@ $ go run . "a" "b" "c"
     title: "onlya",
     description: `Write a program that displays an 'a' character on the standard output and nothing else.
 
+${printRuneImport}
+
 ### Usage
 
 \`\`\`console
@@ -41,6 +51,8 @@ a
     id: 3,
     title: "onlyb",
     description: `Write a program that displays a 'b' character on the standard output and nothing else.
+
+${printRuneImport}
 
 ### Usage
 
@@ -58,6 +70,8 @@ b
     title: "onlyf",
     description: `Write a program that displays an 'f' character on the standard output and nothing else.
 
+${printRuneImport}
+
 ### Usage
 
 \`\`\`console
@@ -73,6 +87,8 @@ f
     id: 5,
     title: "onlyz",
     description: `Write a program that displays a 'z' character on the standard output and nothing else.
+
+${printRuneImport}
 
 ### Usage
 
@@ -1015,6 +1031,8 @@ func PrintMemory(arr [10]byte) {
 }
 \`\`\`
 
+${printRuneImport}
+
 ### Usage
 
 Here is a possible program to test your function:
@@ -1043,6 +1061,8 @@ hello..*..$
     description: `Write a program that prints in descending order on a single line all unique combinations of three different digits so that the first digit is greater than the second and the second is greater than the third.
 
 These combinations are separated by a comma and a space.
+
+${printRuneImport}
 
 ### Usage
 
@@ -1494,6 +1514,8 @@ Write a program that takes two \`string\` and displays, without doubles, the cha
 
 - If the number of arguments is different from 2, the program displays nothing.
 
+${printRuneImport}
+
 ### Usage
 
 \`\`\`console
@@ -1513,6 +1535,8 @@ $
 Write a program that takes one or more arguments and that, for each argument, puts the last letter of each word in uppercase and the rest in lowercase. It displays the result followed by a newline ('\\n').
 
 If there are no argument, the program displays nothing.
+
+${printRuneImport}
 
 ### Usage
 
@@ -1588,6 +1612,8 @@ The display will be in the same order that the characters appear on the command 
 
 If the number of arguments is different from 2, then the program displays a newline (\`'\\n'\`).
 
+${printRuneImport}
+
 ### Usage
 
 \`\`\`console
@@ -1616,6 +1642,8 @@ Write a program that takes two \`string\` and checks whether it is possible to w
 If it is possible, the program displays the \`string\` followed by a newline (\`'\\n'\`), otherwise it simply displays nothing.
 
 If the number of arguments is different from 2, the program displays nothing.
+
+${printRuneImport}
 
 ### Usage
 
@@ -1923,6 +1951,8 @@ Words will be separated by only one space in the output.
 
 If the number of arguments is different from 1, the program displays a newline.
 
+${printRuneImport}
+
 ### Usage
 
 \`\`\`console
@@ -2071,6 +2101,8 @@ The rules used by Pig Latin are as follows:
 If the word has no vowels, the program should print "No vowels".
 
 If the number of arguments is different from one, the program prints nothing.
+
+${printRuneImport}
 
 ### Usage
 
@@ -2231,6 +2263,8 @@ Every operator consists of a single character:
 - \`[\`: If the byte at the current pointer is 0, skip forward to the command after the matching \`]\`.
 - \`]\`: If the byte at the current pointer is not 0, jump back to the command after the matching \`[\`.
 - Any other character is treated as a comment and ignored.
+
+${printRuneImport}
 
 ### Usage
 

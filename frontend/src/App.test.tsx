@@ -19,6 +19,7 @@ test("uses the server's current task and advances only after its Accepted result
   jest.useFakeTimers();
   const response = (payload: unknown) => Promise.resolve({
     ok: true,
+    headers: new Headers({ "Content-Type": "application/json" }),
     json: () => Promise.resolve(payload),
   } as Response);
   const first = { level: 1, problemId: 1, completed: false };
@@ -60,3 +61,15 @@ test("uses the server's current task and advances only after its Accepted result
     localStorage.removeItem("checkpoint.currentLevel");
   }
 }, 20000);
+
+test("reports a missing API when the host returns the frontend HTML", async () => {
+  globalThis.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    status: 200,
+    headers: new Headers({ "Content-Type": "text/html; charset=utf-8" }),
+  });
+
+  render(<App />);
+  await screen.findByText("The checkpoint API is unavailable on this site.");
+  expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+});

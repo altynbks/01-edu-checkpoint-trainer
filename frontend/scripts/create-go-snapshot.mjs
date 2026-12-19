@@ -1,0 +1,33 @@
+import { readFile } from "node:fs/promises";
+import { Sandbox } from "@vercel/sandbox";
+
+const releases = await fetch("https://go.dev/dl/?mode=json&include=all").then(response => response.json());
+const release = releases.find(({ version, stable }) => stable && /^go1\.25\.\d+$/.test(version));
+const archive = release?.files.find(file => file.os === "linux" && file.arch === "amd64" && file.kind === "archive");
+if (!archive || !/^go1\.25\.\d+\.linux-amd64\.tar\.gz$/.test(archive.filename) ||
+  !/^[a-f0-9]{64}$/.test(archive.sha256)) throw new Error("Could not identify a Go 1.25 release");
+
+const sandbox = await Sandbox.create({ image: "vercel/sandbox/ubuntu:latest", persistent: false, resources: { vcpus: 1 }, timeout: 300_000 });
+async function run(cmd, args, sudo = false) {
+  const result = await sandbox.runCommand({ cmd, args, sudo });
+  if (result.exitCode !== 0) throw new Error(`${cmd} failed: ${await result.stderr()}`);
+}
+
+try {
+  await run("curl", ["--fail", "--silent", "--show-error", "--location", `https://go.dev/dl/${archive.filename}`, "--output", "/tmp/go.tar.gz"]);
+  await run("bash", ["-c", 'printf "%s  /tmp/go.tar.gz\n" "$1" | sha256sum --check --status', "verify", archive.sha256]);
+  await run("mkdir", ["-p", "/opt/checkpoint"], true);
+  await run("tar", ["-xzf", "/tmp/go.tar.gz", "-C", "/opt/checkpoint"], true);
+  await run("rm", ["/tmp/go.tar.gz"]);
+  await sandbox.writeFiles([{ path: "check-source.go", content: await readFile(new URL("./check-source.go", import.meta.url)) }]);
+  const go = "/opt/checkpoint/go/bin/go";
+  await run("env", ["CGO_ENABLED=0", go, "build", "-o", "./check-source", "./check-source.go"]);
+  await run("install", ["-m", "755", "./check-source", "/opt/checkpoint/check-source"], true);
+  await run("rm", ["./check-source", "./check-source.go"]);
+  await run("useradd", ["--no-create-home", "--shell", "/usr/sbin/nologin", "checkpoint-runner"], true);
+  await run("env", ["CGO_ENABLED=0", go, "install", "std"]);
+  const snapshot = await sandbox.snapshot({ expiration: 0 });
+  console.log(`CHECKPOINT_GO_SNAPSHOT_ID=${snapshot.snapshotId}`);
+} finally {
+  await sandbox.stop().catch(() => {});
+}
