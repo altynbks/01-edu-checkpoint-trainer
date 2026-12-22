@@ -33,10 +33,7 @@ export function summarizeExams(exams) {
     result.bestLevel = Math.max(result.bestLevel, exam.level);
     result.solved += solved.length;
     result.attempted += attempted.length;
-    const solvedIds = new Set(solved);
-    const taskIds = [...new Set([...solved, ...attempted])];
-    result.history.push({ ...exam, solved: solved.length, attempted: attempted.length,
-      tasks: taskIds.map(id => ({ id, solved: solvedIds.has(id) })) });
+    result.history.push({ ...exam, solved: solved.length, attempted: attempted.length });
   }
   result.topics = [...topics.values()].sort((a, b) => a.name.localeCompare(b.name, "en"));
   return result;

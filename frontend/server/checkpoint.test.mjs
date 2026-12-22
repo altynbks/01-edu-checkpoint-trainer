@@ -144,9 +144,6 @@ test("isolates guest and account exams and records distinct submitted tasks acro
   assert.equal(stats.attempted, 2);
   assert.equal(stats.solved, 1);
   assert.equal(stats.topics.length, 2);
-  assert.deepEqual(stats.history[0].tasks, [
-    { id: first.problemId, solved: true }, { id: next.problemId, solved: false },
-  ]);
   assert.equal((await data("second-user")).attempted, 0);
   assert.equal((await (await checkpoint(request("/api/checkpoint", null, { headers: { Cookie: cookie } }))).json()).level, 1);
 

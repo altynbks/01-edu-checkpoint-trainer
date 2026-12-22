@@ -7,7 +7,6 @@ import Checkpoint from "./components/Checkpoint";
 import Practice from "./components/Practice";
 import { Leaderboard } from "./components/Leaderboard";
 import { TrainerHeader } from "./components/TrainerHeader";
-import type { PracticeTarget } from "./data/practiceHistory";
 import "./App.css";
 
 // --- ГЛОБАЛЬНЫЙ ФИКС ОШИБКИ RESIZEOBSERVER ---
@@ -44,7 +43,6 @@ if (typeof window !== "undefined" && window.ResizeObserver) {
 
 function App() {
   const [session, setSession] = useState<Session | null>();
-  const [practiceTarget, setPracticeTarget] = useState<PracticeTarget>();
   const [screen, setScreen] = useState<"exam" | "account" | "signin" | "practice" | "leaderboard">(() => {
     const query = new URLSearchParams(window.location.search);
     return query.has("code") ? "account" : query.has("error") ? "signin" : "exam";
@@ -66,7 +64,7 @@ function App() {
     <button type="button" className="account-button" aria-current={screen === "exam" ? "page" : undefined}
       onClick={() => setScreen("exam")}><CodeXml aria-hidden="true" />{isAccount ? "Exam" : "Guest exam"}</button>
     <button type="button" className="account-button" aria-current={screen === "practice" ? "page" : undefined}
-      onClick={() => { setPracticeTarget(undefined); setScreen("practice"); }}><ListChecks aria-hidden="true" />Practice</button>
+      onClick={() => setScreen("practice")}><ListChecks aria-hidden="true" />Practice</button>
     <button type="button" className="account-button" aria-current={screen === "leaderboard" ? "page" : undefined}
       onClick={() => setScreen("leaderboard")}><Trophy aria-hidden="true" />Leaderboard</button>
     <button type="button" className="account-button" aria-current={screen === "account" || screen === "signin" ? "page" : undefined}
@@ -77,8 +75,7 @@ function App() {
     return <div className="account-shell"><main className="account-main"><p role="status">Loading checkpoint…</p></main></div>;
   }
   if (screen === "practice") {
-    return <Practice key={JSON.stringify(practiceTarget) || "catalog"} navigation={nav} userId={session?.user.id}
-      token={session?.access_token} target={practiceTarget} />;
+    return <Practice navigation={nav} userId={session?.user.id} token={session?.access_token} />;
   }
   if (screen === "leaderboard") {
     return <div className="account-shell">
@@ -89,8 +86,9 @@ function App() {
   if (screen !== "exam") {
     return <div className="account-shell">
       <TrainerHeader navigation={nav} />
-      {session ? <Account key={session.user.id} session={session} onExam={() => setScreen("exam")}
-        onPractice={target => { setPracticeTarget(target); setScreen("practice"); }}
+      {session ? <Account key={session.user.id} session={session} onDeleted={() => {
+        void auth?.signOut({ scope: "local" }).catch(() => undefined).finally(() => { setSession(null); setScreen("exam"); });
+      }}
         onSignOut={async () => {
           const { error } = await auth!.signOut({ scope: "local" });
           if (error) throw error;

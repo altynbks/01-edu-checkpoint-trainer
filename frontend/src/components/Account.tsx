@@ -1,15 +1,15 @@
 import { Button } from "./affectui/button-clean";
 import { FormEvent, useEffect, useState } from "react";
-import { GitBranch, UserRound } from "lucide-react";
+import { GitBranch } from "lucide-react";
 import type { Session } from "@supabase/auth-js";
 import { auth } from "../account";
 import { LeaderboardSettings } from "./Leaderboard";
-import { ExamHistory, ProfileInsights } from "./ProfileDetails";
-import type { Profile } from "./ProfileDetails";
-import type { PracticeTarget } from "../data/practiceHistory";
+import { AccountSettings } from "./AccountSettings";
 import "./Account.css";
 
 type Counts = { attempted: number; solved: number };
+type Exam = Counts & { id: string; startedAt: number; level: number; status: "completed" | "expired" | "in-progress" };
+type Profile = Counts & { bestLevel: number; history: Exam[]; topics: (Counts & { name: string })[] };
 
 function percent({ attempted, solved }: Counts) {
   return attempted ? Math.round(100 * solved / attempted) : null;
@@ -83,8 +83,8 @@ export function SignIn({ onGuest }: { onGuest: () => void }) {
   );
 }
 
-export function Account({ session, onExam, onPractice, onSignOut }: {
-  session: Session; onExam: () => void; onPractice: (target?: PracticeTarget) => void; onSignOut: () => Promise<void>;
+export function Account({ session, onSignOut, onDeleted }: {
+  session: Session; onSignOut: () => Promise<void>; onDeleted: () => void;
 }) {
   const [profile, setProfile] = useState<Profile>();
   const [error, setError] = useState("");
@@ -107,6 +107,8 @@ export function Account({ session, onExam, onPractice, onSignOut }: {
     return () => request.abort();
   }, [token, retry]);
 
+  const date = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+  const status = { completed: "Completed", expired: "Time expired", "in-progress": "In progress" };
   async function signOut() {
     setSigningOut(true);
     setSignOutError("");
@@ -115,12 +117,24 @@ export function Account({ session, onExam, onPractice, onSignOut }: {
     finally { setSigningOut(false); }
   }
 
+  function accountDeleted() {
+    try {
+      const examPrefixes = (profile?.history ?? []).map(exam => "checkpoint.draft." + exam.id + ".");
+      const historyKey = "checkpoint.practice.history." + session.user.id;
+      const draftPrefix = "checkpoint.practice.draft." + historyKey + ".";
+      for (const key of Object.keys(localStorage)) {
+        if (key === historyKey || key.startsWith(draftPrefix) || examPrefixes.some(prefix => key.startsWith(prefix))) {
+          localStorage.removeItem(key);
+        }
+      }
+    } catch { /* Local storage may be unavailable. */ }
+    onDeleted();
+  }
+
   return (
     <main className="account-main">
       <div className="account-heading profile-heading">
-        <div className="profile-identity"><span className="profile-mark" aria-hidden="true"><UserRound size={26} strokeWidth={1.6} /></span>
-          <div><h1>Profile</h1><p>{session.user.email || "GitHub account"}</p></div>
-        </div>
+        <div><h1>Profile</h1><p>{session.user.email || "GitHub account"}</p></div>
         <Button className="trainer-action" variant="secondary" type="button" disabled={signingOut} onClick={signOut}>
           {signingOut ? "Signing out…" : "Sign out"}
         </Button>
@@ -137,23 +151,18 @@ export function Account({ session, onExam, onPractice, onSignOut }: {
           <div className="account-metric"><dt>Tasks solved</dt><dd>{profile.solved}<small> / {profile.attempted} attempted</small></dd></div>
           <div className="account-metric"><dt>Success rate</dt><dd>{profile.attempted ? percent(profile) + "%" : "—"}</dd></div>
         </dl>
-        <div className="account-grid">
-          <ExamHistory exams={profile.history} onExam={onExam} onPractice={onPractice} />
-          <section className="account-card account-detail-card">
-            <header className="account-card-header"><h2>Go topics</h2></header>
-            {profile.topics.length ? <ul className="topic-stats">
-              {profile.topics.map(topic => <li key={topic.name}>
-                <div><strong>{topic.name}</strong><span>{topic.solved}/{topic.attempted}</span></div>
-                <progress aria-label={topic.name + " tasks solved"} value={topic.solved} max={topic.attempted} />
-                {topic.solved < topic.attempted && <button type="button" className="profile-text-button"
-                  onClick={() => onPractice({ topic: topic.name })}>Practice topic</button>}
+        <details className="account-card basic-history">
+          <summary>Exam history</summary>
+            {profile.history.length ? <ul className="exam-history">
+              {profile.history.map(exam => <li key={exam.id}>
+                <div><strong>{date.format(exam.startedAt)}</strong><span>{status[exam.status]}</span></div>
+                <div><strong>Level {exam.level}</strong><span>{exam.solved}/{exam.attempted} solved</span></div>
               </li>)}
-            </ul> : <p>Submit a task in an exam to see your topic statistics.</p>}
-          </section>
-        </div>
-        <ProfileInsights profile={profile} userId={session.user.id} onPractice={onPractice} />
+            </ul> : <p>No exams yet.</p>}
+        </details>
       </>}
-      <LeaderboardSettings token={token} />
+      <AccountSettings token={token} onDeleted={accountDeleted} />
+      <details className="basic-leaderboard"><summary>Leaderboard settings</summary><LeaderboardSettings token={token} /></details>
     </main>
   );
 }
