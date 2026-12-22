@@ -1,5 +1,6 @@
 import { Button } from "./affectui/button-clean";
 import { FormEvent, useEffect, useState } from "react";
+import { Trophy, ArrowUpRight } from "lucide-react";
 import "./Leaderboard.css";
 
 type Entry = { nickname: string; solved: number; rank: number };
@@ -38,20 +39,32 @@ export function Leaderboard({ signedIn, onAccount }: { signedIn: boolean; onAcco
       <p role="alert">Could not load the leaderboard.</p>
       <Button type="button" className="trainer-action" variant="secondary" onClick={() => setRetry(value => value + 1)}>Retry</Button>
     </section> : !entries ? <p role="status">Loading leaderboard…</p> :
-      <section className="account-card leaderboard-results" aria-label="Leaderboard results">
+      <section className="leaderboard-results" aria-label="Leaderboard results">
         {!entries.length ? <>
-          <header className="account-card-header">
+          <header className="leaderboard-empty account-card-header">
+            <Trophy size={24} aria-hidden="true" />
             <h2>No ranked results yet</h2>
             <p>Join with a public nickname and solve an exam task to appear here.</p>
           </header>
-        </> : <table className="leaderboard-table">
+        </> : <>
+          <h2 className="leaderboard-section-title">Leading results</h2>
+          <ol className="leaderboard-podium" aria-label="Leading results">
+            {entries.slice(0, 3).map((entry, index) => <li key={entry.nickname} data-leading={index === 0 || undefined}>
+              <div className="podium-top"><span>Rank {String(entry.rank).padStart(2, "0")}</span>
+                {index === 0 && <Trophy size={19} aria-hidden="true" />}</div>
+              <strong>{entry.nickname}</strong>
+              <div className="podium-score"><span>{entry.solved}<small> / 10</small></span><span>solved</span></div>
+            </li>)}
+          </ol>
+          {entries.length > 3 && <table className="leaderboard-table">
           <caption>Top 50 exam results</caption>
           <thead><tr><th scope="col">Rank</th><th scope="col">Nickname</th><th scope="col">Solved</th></tr></thead>
-          <tbody>{entries.map(entry => <tr key={entry.nickname}>
+          <tbody>{entries.slice(3).map(entry => <tr key={entry.nickname}>
             <td>{entry.rank}</td><th scope="row">{entry.nickname}</th>
             <td>{entry.solved}<span> / 10</span></td>
           </tr>)}</tbody>
-        </table>}
+          </table>}
+        </>}
       </section>}
   </main>;
 }
@@ -108,7 +121,7 @@ export function LeaderboardSettings({ token }: { token: string }) {
 
   return <section className="account-card leaderboard-settings" aria-labelledby="participation-title">
     <header className="account-card-header">
-      <h2 id="participation-title">Leaderboard participation</h2>
+      <h2 id="participation-title"><ArrowUpRight size={17} aria-hidden="true" /> Leaderboard participation</h2>
       <p>Your nickname and best exam score will be public. You can leave at any time.</p>
     </header>
     {nickname === undefined ? (error ?

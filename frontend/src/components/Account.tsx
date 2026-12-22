@@ -1,5 +1,6 @@
 import { Button } from "./affectui/button-clean";
 import { FormEvent, useEffect, useState } from "react";
+import { GitBranch, UserRound } from "lucide-react";
 import type { Session } from "@supabase/auth-js";
 import { auth } from "../account";
 import { LeaderboardSettings } from "./Leaderboard";
@@ -50,14 +51,13 @@ export function SignIn({ onGuest }: { onGuest: () => void }) {
   }
 
   return (
-    <main className="account-main sign-in">
-      <section className="account-card" aria-labelledby="sign-in-title">
-        <header className="account-card-header">
-          <h1 id="sign-in-title">Sign in</h1>
-          <p>Save your exam history and track your Go progress across devices.</p>
-        </header>
+    <main className="account-main sign-in-page">
+      <div className="account-heading"><div><h1>Sign in</h1>
+        <p>Save your exam history and track your Go progress across devices.</p></div></div>
+      <section className="account-card sign-in" aria-labelledby="sign-in-title">
+        <header className="account-card-header"><h2 id="sign-in-title">Account access</h2></header>
         {auth ? <>
-          <Button className="trainer-action sign-in-provider" variant="secondary" type="button" disabled={busy} onClick={() => void signIn()}>Continue with GitHub</Button>
+          <Button className="trainer-action sign-in-provider" variant="secondary" type="button" disabled={busy} onClick={() => void signIn()}><GitBranch size={17} aria-hidden="true" /> Continue with GitHub</Button>
           <form aria-busy={busy} onSubmit={signIn}>
             <label htmlFor="account-email">Email</label>
             <input id="account-email" type="email" autoComplete="email" required maxLength={254}
@@ -116,13 +116,14 @@ export function Account({ session, onExam, onSignOut }: { session: Session; onEx
 
   return (
     <main className="account-main">
-      <div className="account-heading">
-        <div><h1>Profile</h1><p>{session.user.email || "GitHub account"}</p></div>
+      <div className="account-heading profile-heading">
+        <div className="profile-identity"><span className="profile-mark" aria-hidden="true"><UserRound size={26} strokeWidth={1.6} /></span>
+          <div><h1>Profile</h1><p>{session.user.email || "GitHub account"}</p></div>
+        </div>
         <Button className="trainer-action" variant="secondary" type="button" disabled={signingOut} onClick={signOut}>
           {signingOut ? "Signing out…" : "Sign out"}
         </Button>
       </div>
-      <LeaderboardSettings token={token} />
       {signOutError && <p role="alert" className="account-error">{signOutError}</p>}
       {error && <div className="account-card"><p role="alert">{error}</p>
         <Button className="trainer-action" variant="secondary" type="button" onClick={() => setRetry(value => value + 1)}>Retry</Button></div>}
@@ -156,6 +157,7 @@ export function Account({ session, onExam, onSignOut }: { session: Session; onEx
           </section>
         </div>
       </>}
+      <LeaderboardSettings token={token} />
     </main>
   );
 }
