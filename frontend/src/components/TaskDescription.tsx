@@ -70,6 +70,7 @@ export default function TaskCard({ id, problem, rules, topic, onBack, headingRef
         </Button>
         {topic && <p className="task-card-meta">{topic} <span aria-hidden="true">·</span> Task {problem.id}</p>}
       </div>}
+      {!onBack && <p className="task-card-meta">Task {String(problem.id).padStart(2, "0")}</p>}
       <h1 className="title" id={titleId} ref={headingRef} tabIndex={headingRef ? -1 : undefined}>{problem.title}</h1>
     </header>
     {rules && <TaskRules rules={rules} />}

@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { ArrowUpRight, Search } from "lucide-react";
 import { Button } from "./affectui/button-clean";
 import { SegmentedControl } from "./affectui/segmented-control";
 import { useEffect, useRef, useState } from "react";
@@ -118,7 +118,10 @@ function PracticeSession({ navigation, storageKey }: { navigation: React.ReactNo
       </section>
     </main> : <main className="practice-catalog">
       <header className="practice-heading">
-        <h1 className="title">Practice</h1>
+        <div>
+          <h1 className="title">Practice</h1>
+          <p>Choose a Go exercise and practice at your own pace.</p>
+        </div>
         <div className="practice-progress">
           <span><strong>{solvedCount}</strong> / {problems.length} solved</span>
           <progress aria-label="Practice tasks solved on this device" value={solvedCount} max={problems.length} />
@@ -143,20 +146,22 @@ function PracticeSession({ navigation, storageKey }: { navigation: React.ReactNo
           </div>
         </div>
         {visible.length ? <div className="practice-list">
-          <div className="practice-row practice-list-heading" aria-hidden="true">
-            <span>No.</span><span>Task</span><span>Topic</span><span>Status</span>
-          </div>
           <ul aria-label="Go tasks">{visible.map(task => (
             <li key={task.id}>
               <button className="practice-row" type="button" onClick={() => select(task.id)} ref={button => {
                 if (button) taskButtons.current.set(task.id, button);
                 else taskButtons.current.delete(task.id);
               }}>
-                <span className="practice-id">{String(task.id).padStart(2, "0")}</span>
+                <span className="practice-card-top">
+                  <span className="practice-id">{String(task.id).padStart(2, "0")}</span>
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </span>
                 <strong>{task.title}</strong>
-                <span className="practice-topic">{practiceTopics[task.id]}</span>
-                <span className="practice-task-status" data-solved={solved(task.id) || undefined}>
-                  {solved(task.id) ? "Solved" : history[task.id]?.length ? "Attempted" : "New"}
+                <span className="practice-card-bottom">
+                  <span className="practice-topic">{practiceTopics[task.id]}</span>
+                  <span className="practice-task-status" data-solved={solved(task.id) || undefined}>
+                    {solved(task.id) ? "Solved" : history[task.id]?.length ? "Attempted" : "New"}
+                  </span>
                 </span>
               </button>
             </li>

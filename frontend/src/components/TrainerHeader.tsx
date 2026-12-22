@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { Timer } from "lucide-react";
+import { Braces, Timer } from "lucide-react";
 
 export function TrainerHeader({ navigation, children }: { navigation?: ReactNode; children?: ReactNode }) {
   return <header className="checkpoint-nav">
+    <span className="trainer-mark" aria-hidden="true"><Braces size={22} strokeWidth={2} /></span>
     {navigation}
     {children && <div className="checkpoint-indicators">{children}</div>}
   </header>;

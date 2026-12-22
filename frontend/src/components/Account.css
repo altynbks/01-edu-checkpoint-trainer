@@ -46,7 +46,7 @@
 .account-section-nav .account-button[aria-current="page"] {
   box-shadow: inset 0 -2px var(--accent);
   color: var(--text);
-  background: linear-gradient(0deg, #a47aff20, transparent 85%);
+  background: #a47aff20;
 }
 .account-section-nav .account-button[aria-current="page"] svg { color: var(--accent); }
 .account-section-nav .account-button:focus-visible { outline-offset: -3px; }
