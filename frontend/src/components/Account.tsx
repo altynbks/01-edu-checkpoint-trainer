@@ -1,6 +1,6 @@
 import { Button } from "./affectui/button-clean";
 import { FormEvent, useEffect, useState } from "react";
-import { GitBranch } from "lucide-react";
+import { KeyRound, Mail } from "lucide-react";
 import type { Session } from "@supabase/auth-js";
 import { auth } from "../account";
 import { LeaderboardSettings } from "./Leaderboard";
@@ -13,6 +13,12 @@ type Profile = Counts & { bestLevel: number; history: Exam[]; topics: (Counts & 
 
 function percent({ attempted, solved }: Counts) {
   return attempted ? Math.round(100 * solved / attempted) : null;
+}
+
+function GitHubMark() {
+  return <svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true">
+    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2 .27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+  </svg>;
 }
 
 export function SignIn({ onGuest }: { onGuest: () => void }) {
@@ -56,17 +62,20 @@ export function SignIn({ onGuest }: { onGuest: () => void }) {
       <div className="account-heading"><div><h1>Sign in</h1>
         <p>Save your exam history and track your Go progress across devices.</p></div></div>
       <section className="account-card sign-in" aria-labelledby="sign-in-title">
-        <header className="account-card-header"><h2 id="sign-in-title">Account access</h2></header>
+        <h2 id="sign-in-title" className="sign-in-title">Account access</h2>
         {auth ? <>
-          <Button className="trainer-action sign-in-provider" variant="secondary" type="button" disabled={busy} onClick={() => void signIn()}><GitBranch size={17} aria-hidden="true" /> Continue with GitHub</Button>
+          <Button className="trainer-action sign-in-provider" variant="secondary" type="button" disabled={busy} icon={<GitHubMark />} onClick={() => void signIn()}>Continue with GitHub</Button>
+          <div className="sign-in-divider"><span>or continue with email</span></div>
           <form aria-busy={busy} onSubmit={signIn}>
             <label htmlFor="account-email">Email</label>
-            <input id="account-email" type="email" autoComplete="email" required maxLength={254}
-              value={email} onChange={event => setEmail(event.target.value)} readOnly={sent} />
+            <div className="sign-in-input"><Mail size={18} aria-hidden="true" />
+              <input id="account-email" type="email" autoComplete="email" placeholder="you@example.com" required maxLength={254}
+                value={email} onChange={event => setEmail(event.target.value)} readOnly={sent} /></div>
             {sent && <>
               <label htmlFor="account-code">One-time code</label>
-              <input id="account-code" autoComplete="one-time-code" inputMode="numeric" required pattern="[0-9]{6,10}"
-                maxLength={10} value={code} onChange={event => setCode(event.target.value)} />
+              <div className="sign-in-input"><KeyRound size={18} aria-hidden="true" />
+                <input id="account-code" autoComplete="one-time-code" inputMode="numeric" required pattern="[0-9]{6,10}"
+                  maxLength={10} value={code} onChange={event => setCode(event.target.value)} /></div>
               <p role="status">Check your inbox for the sign-in code.</p>
             </>}
             {error && <p className="account-error" role="alert">{error}</p>}
