@@ -34,7 +34,7 @@
   font: 500 14px var(--sans);
   cursor: pointer;
   gap: 8px;
-  padding-inline: 12px;
+  padding-inline: 16px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -46,7 +46,9 @@
 .account-section-nav .account-button[aria-current="page"] {
   box-shadow: inset 0 -2px var(--accent);
   color: var(--text);
+  background: linear-gradient(0deg, #c5abe915, transparent 85%);
 }
+.account-section-nav .account-button[aria-current="page"] svg { color: var(--accent); }
 .account-section-nav .account-button:focus-visible { outline-offset: -3px; }
 
 .account-card {

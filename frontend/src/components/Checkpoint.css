@@ -17,21 +17,21 @@
   --secondary: #c0c7c3;
   --muted: #a4ada8;
   --accent: #c5abe9;
-  --paper: #e9e8de;
-  --ink: #242a29;
-  --paper-muted: #4d5551;
+  --paper: #faf9fc;
+  --ink: #25232c;
+  --paper-muted: #595563;
   --terminal: #111416;
   --terminal-green: #9ed6ac;
   --warning: #f0aa99;
   --radius: 6px;
   --card-radius: 8px;
   --card-padding: clamp(16px, 2.4vw, 24px);
-  --paper-header: #e1e2d8;
-  --paper-line: #c5c9be;
+  --paper-header: #f0eef4;
+  --paper-line: #d8d4df;
   --mono: "Roboto Mono", Consolas, monospace;
-  --trainer-background: linear-gradient(180deg, #14171924 0%, #141719ba 75%),
-    url("../assets/contours.svg") center top / cover fixed no-repeat,
-    radial-gradient(ellipse at 6% 0%, #211d2b 0%, var(--page) 62%);
+  --trainer-background: linear-gradient(180deg, #19182265 0%, #141719e8 68%),
+    url("../assets/contours.svg") center top / 100% auto fixed no-repeat,
+    radial-gradient(ellipse at 12% 0%, #30263e 0%, var(--page) 65%);
   --sans: "Segoe UI", system-ui, sans-serif;
   --aui-font: var(--sans);
   --aui-ink: var(--text);
@@ -71,10 +71,10 @@ code, pre, kbd { font-family: var(--mono); }
   display: flex;
   align-items: center;
   gap: 32px;
-  min-height: 56px;
+  min-height: 64px;
   padding: 0 clamp(16px, 3vw, 40px);
   border-bottom: 1px solid var(--line);
-  background: var(--surface);
+  background: #191b20;
 }
 
 .checkpoint-indicators {
@@ -151,7 +151,7 @@ code, pre, kbd { font-family: var(--mono); }
 }
 .task-card-header {
   flex: none;
-  padding: 4px 0;
+  padding: 4px 0 2px;
 }
 .task-card-context {
   display: flex;
@@ -168,7 +168,7 @@ code, pre, kbd { font-family: var(--mono); }
 }
 .task-card-meta span { margin-inline: 2px; }
 .problem-section .title {
-  font: 500 clamp(20px, 2.2vw, 28px)/1.2 var(--mono);
+  font: 550 clamp(23px, 2.4vw, 32px)/1.2 var(--mono);
   letter-spacing: -.03em;
 }
 .problem-section .title:focus { outline: none; }
@@ -186,6 +186,7 @@ code, pre, kbd { font-family: var(--mono); }
   background: var(--paper);
   color: var(--ink);
   color-scheme: light;
+  border: 1px solid var(--paper-line);
   scrollbar-width: thin;
   scrollbar-color: #92998f transparent;
 }
@@ -193,7 +194,7 @@ code, pre, kbd { font-family: var(--mono); }
 .task-sheet {
   max-width: 68ch;
   font-size: 15px;
-  line-height: 1.65;
+  line-height: 1.7;
   overflow-wrap: anywhere;
 }
 .task-sheet > :first-child { margin-top: 0; }
@@ -223,14 +224,16 @@ code, pre, kbd { font-family: var(--mono); }
 
 .task-rules {
   flex: none;
-  padding: 12px var(--card-padding);
+  padding: 14px var(--card-padding);
+  border: 1px solid var(--paper-line);
+  box-shadow: inset 3px 0 #a38ac8;
   border-radius: var(--card-radius);
   background: var(--paper);
   color: var(--ink);
   color-scheme: light;
   font: 13px/1.45 var(--sans);
 }
-.task-rules h2 { margin: 0 0 4px; font: 600 13px/1.4 var(--sans); }
+.task-rules h2 { margin: 0 0 6px; font: 600 14px/1.4 var(--sans); }
 .task-rules ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .task-rules code {
   font: 12px/1.5 var(--mono);
@@ -249,6 +252,7 @@ code, pre, kbd { font-family: var(--mono); }
   border: 1px solid var(--line);
   border-radius: var(--card-radius);
   background: var(--surface);
+  box-shadow: 0 8px 24px #09090e24;
 }
 .editor-toolbar {
   display: flex;
@@ -256,7 +260,7 @@ code, pre, kbd { font-family: var(--mono); }
   align-items: center;
   justify-content: space-between;
   gap: 4px 8px;
-  padding: 8px 12px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--line);
   background: var(--panel);
 }
@@ -266,9 +270,9 @@ code, pre, kbd { font-family: var(--mono); }
   gap: 8px;
   min-width: 0;
   padding-block: 4px;
-  font: 13px var(--mono);
+  font: 500 14px var(--mono);
 }
-.editor-file span { color: var(--muted); font-weight: 500; }
+.editor-file svg { color: var(--accent); flex: none; }
 .editor-loading { color: var(--muted); font: 13px var(--mono); }
 .editor-inner, .monaco-frame { flex: 1; min-height: 0; }
 .editor-controls { display: flex; gap: 8px; }
@@ -298,7 +302,8 @@ code, pre, kbd { font-family: var(--mono); }
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   background: var(--panel);
   font: 12px var(--mono);

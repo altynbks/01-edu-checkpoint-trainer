@@ -1,5 +1,5 @@
 import { Button } from "./affectui/button-clean";
-import { Play, Check } from "lucide-react";
+import { Play, Check, FileCode2 } from "lucide-react";
 import { RefObject, useEffect, useRef, useState } from "react";
 import MonacoEditor, { Monaco, OnMount } from "@monaco-editor/react";
 import { Problem } from "../data/problems";
@@ -117,7 +117,7 @@ export default function Editor({ problem, advancing, draftKey, editorRef, onResu
   return (
     <div className="editor-inner">
       <header className="editor-toolbar">
-        <div className="editor-file"><span aria-hidden="true">Go</span>
+        <div className="editor-file"><FileCode2 size={16} strokeWidth={1.75} aria-hidden="true" />
           {starterCode(problem).startsWith("package piscine") ? "solution.go" : "main.go"}
         </div>
         <div className="editor-controls">
