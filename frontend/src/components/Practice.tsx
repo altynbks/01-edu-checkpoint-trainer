@@ -4,6 +4,8 @@ import { SegmentedControl } from "./affectui/segmented-control";
 import { useEffect, useRef, useState } from "react";
 import { problems } from "../data/problems";
 import { practiceTopics, practiceRules } from "../data/topics";
+import { practiceHistoryKey, readPracticeHistory } from "../data/practiceHistory";
+import type { PracticeHistory, PracticeTarget } from "../data/practiceHistory";
 import Editor, { AttemptResult, CodeEditor } from "./Editor";
 import ResultBox from "./ResultBox";
 import TaskCard from "./TaskDescription";
@@ -11,8 +13,6 @@ import { TrainerHeader } from "./TrainerHeader";
 import "./Checkpoint.css";
 import "./Practice.css";
 
-type Entry = { status: string; date: number };
-type History = Record<number, Entry[]>;
 const verdicts = new Set(["Accepted", "Wrong Answer", "Compilation Error", "Restricted Code",
   "Runtime Error", "Time Limit Exceeded", "Memory Limit Exceeded", "Output Limit Exceeded"]);
 const progressOptions = [
@@ -21,13 +21,6 @@ const progressOptions = [
   { value: "unsolved", label: "Unsolved" },
 ];
 const topics = Array.from(new Set(Object.values(practiceTopics))).sort();
-
-function readHistory(key: string): History {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(key) || "{}");
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-  } catch { return {}; }
-}
 
 const advice: Record<string, string> = {
   "Wrong Answer": "Check edge cases and exact output, including spaces and newlines.",
@@ -39,19 +32,19 @@ const advice: Record<string, string> = {
   "Output Limit Exceeded": "Check loops and avoid printing extra output.",
 };
 
-export default function Practice({ navigation, userId }: {
-  navigation: React.ReactNode; userId?: string; token?: string;
+export default function Practice({ navigation, userId, target }: {
+  navigation: React.ReactNode; userId?: string; token?: string; target?: PracticeTarget;
 }) {
-  const storageKey = "checkpoint.practice.history." + (userId || "guest");
-  return <PracticeSession key={storageKey} navigation={navigation} storageKey={storageKey} />;
+  const storageKey = practiceHistoryKey(userId);
+  return <PracticeSession key={storageKey} navigation={navigation} storageKey={storageKey} target={target} />;
 }
 
-function PracticeSession({ navigation, storageKey }: { navigation: React.ReactNode; storageKey: string }) {
-  const [selected, setSelected] = useState<number>();
+function PracticeSession({ navigation, storageKey, target }: { navigation: React.ReactNode; storageKey: string; target?: PracticeTarget }) {
+  const [selected, setSelected] = useState<number | undefined>(() => problems.some(p => p.id === target?.id) ? target?.id : undefined);
   const [query, setQuery] = useState("");
-  const [topic, setTopic] = useState("");
+  const [topic, setTopic] = useState(target?.topic && topics.includes(target.topic) ? target.topic : "");
   const [filter, setFilter] = useState("all");
-  const [history, setHistory] = useState<History>(() => readHistory(storageKey));
+  const [history, setHistory] = useState<PracticeHistory>(() => readPracticeHistory(storageKey));
   const [result, setResult] = useState<AttemptResult>();
   const [submitted, setSubmitted] = useState(false);
   const editorRef = useRef<CodeEditor>(null);

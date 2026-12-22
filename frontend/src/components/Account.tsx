@@ -4,11 +4,12 @@ import { GitBranch, UserRound } from "lucide-react";
 import type { Session } from "@supabase/auth-js";
 import { auth } from "../account";
 import { LeaderboardSettings } from "./Leaderboard";
+import { ExamHistory, ProfileInsights } from "./ProfileDetails";
+import type { Profile } from "./ProfileDetails";
+import type { PracticeTarget } from "../data/practiceHistory";
 import "./Account.css";
 
 type Counts = { attempted: number; solved: number };
-type Exam = Counts & { id: string; startedAt: number; level: number; status: "completed" | "expired" | "in-progress" };
-type Profile = Counts & { bestLevel: number; history: Exam[]; topics: (Counts & { name: string })[] };
 
 function percent({ attempted, solved }: Counts) {
   return attempted ? Math.round(100 * solved / attempted) : null;
@@ -82,7 +83,9 @@ export function SignIn({ onGuest }: { onGuest: () => void }) {
   );
 }
 
-export function Account({ session, onExam, onSignOut }: { session: Session; onExam: () => void; onSignOut: () => Promise<void> }) {
+export function Account({ session, onExam, onPractice, onSignOut }: {
+  session: Session; onExam: () => void; onPractice: (target?: PracticeTarget) => void; onSignOut: () => Promise<void>;
+}) {
   const [profile, setProfile] = useState<Profile>();
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
@@ -104,8 +107,6 @@ export function Account({ session, onExam, onSignOut }: { session: Session; onEx
     return () => request.abort();
   }, [token, retry]);
 
-  const date = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
-  const status = { completed: "Completed", expired: "Time expired", "in-progress": "In progress" };
   async function signOut() {
     setSigningOut(true);
     setSignOutError("");
@@ -137,25 +138,20 @@ export function Account({ session, onExam, onSignOut }: { session: Session; onEx
           <div className="account-metric"><dt>Success rate</dt><dd>{profile.attempted ? percent(profile) + "%" : "—"}</dd></div>
         </dl>
         <div className="account-grid">
-          <section className="account-card account-detail-card">
-            <header className="account-card-header"><h2>Exam history</h2></header>
-            {profile.history.length ? <ul className="exam-history">
-              {profile.history.map(exam => <li key={exam.id}>
-                <div><strong>{date.format(exam.startedAt)}</strong><span>{status[exam.status]}</span></div>
-                <div><strong>Level {exam.level}</strong><span>{exam.solved}/{exam.attempted} solved</span></div>
-              </li>)}
-            </ul> : <><p>No exams yet.</p><Button className="trainer-action" type="button" onClick={onExam}>Start an exam</Button></>}
-          </section>
+          <ExamHistory exams={profile.history} onExam={onExam} onPractice={onPractice} />
           <section className="account-card account-detail-card">
             <header className="account-card-header"><h2>Go topics</h2></header>
             {profile.topics.length ? <ul className="topic-stats">
               {profile.topics.map(topic => <li key={topic.name}>
                 <div><strong>{topic.name}</strong><span>{topic.solved}/{topic.attempted}</span></div>
                 <progress aria-label={topic.name + " tasks solved"} value={topic.solved} max={topic.attempted} />
+                {topic.solved < topic.attempted && <button type="button" className="profile-text-button"
+                  onClick={() => onPractice({ topic: topic.name })}>Practice topic</button>}
               </li>)}
             </ul> : <p>Submit a task in an exam to see your topic statistics.</p>}
           </section>
         </div>
+        <ProfileInsights profile={profile} userId={session.user.id} onPractice={onPractice} />
       </>}
       <LeaderboardSettings token={token} />
     </main>

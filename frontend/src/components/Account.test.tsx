@@ -52,9 +52,9 @@ test("renders progress from the authenticated profile and supports sign-out", as
   });
   const session = { access_token: "fixture", user: { email: "student@example.com" } } as Session;
   const logout = jest.fn().mockResolvedValue(undefined);
-  render(<Account session={session} onExam={jest.fn()} onSignOut={logout} />);
+  render(<Account session={session} onExam={jest.fn()} onPractice={jest.fn()} onSignOut={logout} />);
   expect(await screen.findByText("75%")).toBeInTheDocument();
-  expect(screen.getByText("Time expired")).toBeInTheDocument();
+  expect(screen.getByText("Time expired", { selector: "small" })).toBeInTheDocument();
   expect(screen.getByRole("progressbar", { name: "Strings and runes tasks solved" })).toHaveValue(1);
   expect(globalThis.fetch).toHaveBeenCalledWith("/api/profile", expect.objectContaining({
     headers: { Authorization: "Bearer fixture" },

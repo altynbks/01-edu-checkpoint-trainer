@@ -17,7 +17,7 @@
 }
 .account-main h2 { margin: 0 0 12px; font: 600 16px var(--sans); }
 .account-main p, .account-main small, .exam-history span { color: var(--secondary); }
-.account-heading, .exam-history li, .topic-stats li div {
+.account-heading, .exam-history summary, .topic-stats li div {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -107,10 +107,64 @@
 .account-metrics small { color: var(--paper-muted); font-size: 12px; }
 .exam-history, .topic-stats { list-style: none; margin: 0; padding: 0; }
 .exam-history li, .topic-stats li { border-top: 1px solid var(--line); padding-block: 12px; }
-.exam-history li > div { display: grid; gap: 4px; }
-.exam-history li > div:last-child { text-align: end; }
+.exam-history summary { cursor: pointer; list-style: none; }
+.exam-history summary::-webkit-details-marker { display: none; }
+.exam-history summary::after { content: "+"; color: var(--accent); font: 18px var(--mono); }
+.exam-history details[open] summary::after { content: "−"; }
+.exam-history summary > span { display: grid; gap: 4px; }
+.exam-history summary > span:nth-child(2) { margin-inline-start: auto; text-align: end; }
+.account-main .exam-history small { color: var(--secondary); }
+.exam-history details > p { font-size: 13px; }
+.exam-task-list, .recent-practice, .recommended-tasks, .achievement-list { list-style: none; margin: 0; padding: 0; }
+.exam-task-list li, .recent-practice li, .recommended-tasks li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 8px;
+  border-top: 1px solid var(--line);
+}
+.exam-task-list { margin-top: 12px; }
+.exam-task-list small { display: block; }
+.exam-task-list button, .profile-text-button, .recent-practice button {
+  border: 0;
+  padding: 4px 0;
+  background: transparent;
+  color: var(--accent);
+  font: 500 13px var(--sans);
+  cursor: pointer;
+}
+.exam-task-list button, .profile-text-button { display: inline-flex; align-items: center; gap: 5px; }
+.profile-text-button:hover, .recent-practice button:hover, .exam-task-list button:hover { text-decoration: underline; }
+.history-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.history-header label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.history-header select { padding: 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--page); color: var(--text); }
 .topic-stats span { font-family: var(--mono); }
 .topic-stats progress { display: block; width: 100%; height: 6px; margin-top: 8px; accent-color: var(--accent); }
+
+.profile-insights-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 24px; margin-top: 24px; }
+.profile-insights-grid h2, .achievement-section h2 { display: flex; align-items: center; gap: 8px; }
+.profile-insights-grid h2 svg, .achievement-section h2 svg { color: var(--accent); }
+.practice-insight-count { margin-top: 18px; color: var(--secondary); font: 14px var(--mono); }
+.practice-insight-count strong { color: var(--text); font: 500 32px var(--mono); }
+.practice-insight progress { width: 100%; height: 7px; accent-color: var(--accent); }
+.practice-insight > p, .recent-practice span { font-size: 13px; }
+.recent-practice li { flex-wrap: wrap; }
+.recent-practice span, .recommended-tasks small, .achievement-list small { color: var(--muted); }
+.recommended-tasks button {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; padding: 6px 0; border: 0; background: transparent; color: var(--text); text-align: start; cursor: pointer;
+}
+.recommended-tasks button:hover { color: var(--accent); }
+.recommended-tasks button span, .achievement-list li > span:last-child { display: grid; gap: 4px; }
+.recommended-tasks strong { font: 500 16px var(--mono); }
+.recommended-tasks svg { color: var(--accent); }
+.achievement-section { margin-top: 24px; }
+.achievement-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.achievement-list li { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 5px; }
+.achievement-list strong { font-size: 14px; font-weight: 500; }
+.achievement-icon { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border: 1px solid var(--line); color: var(--muted); }
+.achievement-list [data-earned] .achievement-icon { background: #e7dcf6; color: #69439d; border-color: #b69bdc; }
 
 .sign-in { max-width: 432px; }
 .sign-in .account-card-header { margin-bottom: 20px; }
@@ -132,11 +186,14 @@
 .sign-in label:not(:first-child) { margin-top: 4px; }
 .account-main .account-error { color: var(--warning); }
 @media (max-width: 650px) {
-  .account-grid { grid-template-columns: minmax(0, 1fr); }
+  .account-grid, .profile-insights-grid { grid-template-columns: minmax(0, 1fr); }
   .account-heading { align-items: flex-start; flex-wrap: wrap; }
   .profile-mark { width: 44px; height: 44px; }
   .profile-identity { gap: 12px; }
   .account-metric { padding: 12px 16px; }
+}
+@media (max-width: 900px) {
+  .achievement-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 440px) {
   .account-section-nav { gap: 0; }
