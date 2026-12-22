@@ -16,8 +16,10 @@
   --text: #edf0eb;
   --secondary: #c0c7c3;
   --muted: #a4ada8;
-  --accent: #c5abe9;
-  --paper: #faf9fc;
+  --accent: #bd9cf5;
+  --action: #a47aff;
+  --action-hover: #b591ff;
+  --paper: #f6f3fa;
   --ink: #25232c;
   --paper-muted: #595563;
   --terminal: #111416;
@@ -26,8 +28,8 @@
   --radius: 6px;
   --card-radius: 8px;
   --card-padding: clamp(16px, 2.4vw, 24px);
-  --paper-header: #f0eef4;
-  --paper-line: #d8d4df;
+  --paper-header: #ebe5f3;
+  --paper-line: #d9d0e4;
   --mono: "Roboto Mono", Consolas, monospace;
   --trainer-background: linear-gradient(180deg, #19182265 0%, #141719e8 68%),
     url("../assets/contours.svg") center top / 100% auto fixed no-repeat,
@@ -74,7 +76,7 @@ code, pre, kbd { font-family: var(--mono); }
   min-height: 64px;
   padding: 0 clamp(16px, 3vw, 40px);
   border-bottom: 1px solid var(--line);
-  background: #191b20;
+  background: #18191d;
 }
 
 .checkpoint-indicators {
@@ -138,8 +140,8 @@ code, pre, kbd { font-family: var(--mono); }
 .checkpoint-message p { margin: 0; color: var(--muted); }
 .title, .checkpoint-message h1 {
   margin: 0;
-  font: 500 clamp(24px, 3.4vw, 40px)/1.12 var(--sans);
-  letter-spacing: -.035em;
+  font: 400 clamp(24px, 3.4vw, 40px)/1.18 var(--mono);
+  letter-spacing: -.045em;
   overflow-wrap: anywhere;
 }
 .problem-section {
@@ -226,7 +228,7 @@ code, pre, kbd { font-family: var(--mono); }
   flex: none;
   padding: 14px var(--card-padding);
   border: 1px solid var(--paper-line);
-  box-shadow: inset 3px 0 #a38ac8;
+  box-shadow: inset 3px 0 #9972db;
   border-radius: var(--card-radius);
   background: var(--paper);
   color: var(--ink);
@@ -285,6 +287,15 @@ code, pre, kbd { font-family: var(--mono); }
 }
 .ui-buttonc.trainer-action[data-loading] .ui-buttonc__label { color: inherit; }
 .ui-buttonc.trainer-action[data-loading] .ui-buttonc__label::after { display: none; }
+.editor-controls .ui-buttonc[data-variant="primary"],
+.checkpoint-message .ui-buttonc[data-variant="primary"] {
+  --ui-btnc-solid: var(--action);
+  --ui-btnc-solid-hover: var(--action-hover);
+  --ui-btnc-on-solid: #211633;
+}
+.editor-controls .ui-buttonc[data-variant="primary"] {
+  border-radius: 4px;
+}
 
 :where(button, input, select, .console-output):focus-visible {
   outline: 2px solid var(--accent);

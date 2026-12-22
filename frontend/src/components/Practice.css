@@ -90,8 +90,8 @@
 .practice-list-heading {
   min-height: 42px;
   background: var(--panel);
-  color: var(--muted);
-  font-size: 12px;
+  color: var(--secondary);
+  font: 12px var(--mono);
 }
 .practice-row > :last-child { justify-self: end; text-align: end; }
 .practice-list button {
@@ -104,6 +104,7 @@
   cursor: pointer;
 }
 .practice-list button:hover, .practice-list button:focus-visible { background: var(--raised); }
+.practice-list button:hover { box-shadow: inset 3px 0 var(--action); }
 .practice-list button:hover strong { color: var(--accent); }
 .practice-list button:focus-visible { outline-offset: -2px; }
 .practice-row strong, .practice-id { font: 500 13px var(--mono); overflow-wrap: anywhere; }
