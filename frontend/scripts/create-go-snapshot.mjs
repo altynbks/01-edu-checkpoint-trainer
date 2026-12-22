@@ -24,11 +24,17 @@ try {
   await run("mkdir", ["-p", "/opt/checkpoint"], true);
   await run("tar", ["-xzf", "/tmp/go.tar.gz", "-C", "/opt/checkpoint"], true);
   await run("rm", ["/tmp/go.tar.gz"]);
-  await sandbox.writeFiles([{ path: "check-source.go", content: await readFile(new URL("./check-source.go", import.meta.url)) }]);
+  const judgeFiles = ["cmd/checkpoint-judge/main.go", "judge/source.go", "judge/execute.go", "judge/execute_linux.go"];
+  const sources = await Promise.all(judgeFiles.map(async path => ({
+    path,
+    content: await readFile(new URL(`../../backend/${path}`, import.meta.url)),
+  })));
+  await sandbox.writeFiles([...sources, { path: "go.mod", content: Buffer.from("module go-playground\n\ngo 1.25\n") }]);
   const go = "/opt/checkpoint/go/bin/go";
-  await run("env", ["CGO_ENABLED=0", go, "build", "-o", "./check-source", "./check-source.go"]);
-  await run("install", ["-m", "755", "./check-source", "/opt/checkpoint/check-source"], true);
-  await run("rm", ["./check-source", "./check-source.go"]);
+  await run("env", ["CGO_ENABLED=0", go, "build", "-o", "./checkpoint-judge", "./cmd/checkpoint-judge"]);
+  await run("install", ["-m", "755", "./checkpoint-judge", "/opt/checkpoint/checkpoint-judge"], true);
+  await run("rm", ["./checkpoint-judge", "go.mod", ...judgeFiles]);
+  await run("rmdir", ["cmd/checkpoint-judge", "cmd", "judge"]);
   await run("useradd", ["--no-create-home", "--shell", "/usr/sbin/nologin", "checkpoint-runner"], true);
   await run("env", ["CGO_ENABLED=0", go, "install", "std"]);
   const snapshot = await sandbox.snapshot({ expiration: 0 });

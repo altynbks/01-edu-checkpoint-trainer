@@ -34,6 +34,7 @@ test("uses the server's current task and advances only after its Accepted result
   try {
     render(<App />);
     await screen.findByText("Level 01");
+    expect(screen.getByRole("progressbar", { name: "Exam levels completed" })).toHaveAttribute("aria-valuenow", "0");
     expect(screen.getByRole("textbox", { name: "Go code" })).toHaveValue("package main\n\nfunc main() {\n}\n");
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /review|demo/i })).not.toBeInTheDocument();
@@ -60,6 +61,7 @@ test("uses the server's current task and advances only after its Accepted result
     await screen.findByText("Accepted");
     act(() => jest.advanceTimersByTime(1200));
     expect(screen.getByText("Level 02")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Exam levels completed" })).toHaveAttribute("aria-valuenow", "1");
     expect(screen.getByRole("heading", { name: "checknumber" })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Go code" })).toHaveValue(
       'package piscine\n\nfunc CheckNumber(arg string) bool {\n\t// Write your code here\n}\n',
@@ -131,7 +133,9 @@ test("restores a timed exam draft and can start a new exam after expiry", async 
   try {
     render(<App />);
     expect(await screen.findByRole("textbox", { name: "Go code" })).toHaveValue("saved draft");
+    expect(screen.getByRole("timer", { name: "Time remaining" })).toHaveTextContent("00:00:01");
     act(() => jest.advanceTimersByTime(1250));
+    expect(screen.getByRole("timer", { name: "Time remaining" })).toHaveTextContent("00:00:00");
     expect(screen.getByRole("heading", { name: "Time expired" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Start new exam" }));
     expect(await screen.findByRole("textbox", { name: "Go code" })).toHaveValue("package main\n\nfunc main() {\n}\n");

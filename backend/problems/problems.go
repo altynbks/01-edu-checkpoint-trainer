@@ -226,23 +226,23 @@ var Problems = map[int]Problem{
 		ID:       26,
 		Function: "IsCapitalized",
 		Tests: []Test{
-			{Call: `IsCapitalized("Hello! How are you?")`, Expected: "false"},
-			{Call: `IsCapitalized("Hello How Are You")`, Expected: "true"},
-			{Call: `IsCapitalized("Whats 4this 100K?")`, Expected: "true"},
-			{Call: `IsCapitalized("Whatsthis4")`, Expected: "true"},
-			{Call: `IsCapitalized("!!!!Whatsthis4")`, Expected: "true"},
-			{Call: `IsCapitalized("")`, Expected: "false"},
+			{Call: `IsCapitalized("Hello! How are you?")`, Expected: "false\n"},
+			{Call: `IsCapitalized("Hello How Are You")`, Expected: "true\n"},
+			{Call: `IsCapitalized("Whats 4this 100K?")`, Expected: "true\n"},
+			{Call: `IsCapitalized("Whatsthis4")`, Expected: "true\n"},
+			{Call: `IsCapitalized("!!!!Whatsthis4")`, Expected: "true\n"},
+			{Call: `IsCapitalized("")`, Expected: "false\n"},
 		},
 	},
 	27: {
 		ID:       27,
 		Function: "Itoa",
 		Tests: []Test{
-			{Call: `Itoa(12345)`, Expected: "12345"},
-			{Call: `Itoa(0)`, Expected: "0"},
-			{Call: `Itoa(-1234)`, Expected: "-1234"},
-			{Call: `Itoa(987654321)`, Expected: "987654321"},
-			{Call: `Itoa(-2147483648)`, Expected: "-2147483648"}, // Тест на min int32
+			{Call: `Itoa(12345)`, Expected: "12345\n"},
+			{Call: `Itoa(0)`, Expected: "0\n"},
+			{Call: `Itoa(-1234)`, Expected: "-1234\n"},
+			{Call: `Itoa(987654321)`, Expected: "987654321\n"},
+			{Call: `Itoa(-2147483648)`, Expected: "-2147483648\n"}, // Тест на min int32
 		},
 	},
 	// ... в мапе проблем:
@@ -340,7 +340,7 @@ var Problems = map[int]Problem{
 		Tests: []Test{
 			{Call: `Chunk([]int{0, 1, 2, 3, 4, 5, 6, 7}, 3)`, Expected: "[[0 1 2] [3 4 5] [6 7]]\n"},
 			{Call: `Chunk([]int{0, 1, 2, 3, 4, 5, 6, 7}, 0)`, Expected: "\n"},
-			{Call: `Chunk([]int{}, 10)`, Expected: "[[]]\n"},
+			{Call: `Chunk([]int{}, 10)`, Expected: "[]\n"},
 			{Call: `Chunk([]int{0, 1, 2, 3, 4, 5, 6, 7}, 5)`, Expected: "[[0 1 2 3 4] [5 6 7]]\n"},
 		},
 	},

@@ -7,69 +7,114 @@
 }
 
 :root {
-  --page: #19191b;
-  --panel: #222225;
-  --line: #49454e;
-  --text: #e6dfed;
-  --muted: #bdb8c4;
-  --accent: #a47aff;
-  --paper: #e3ddea;
-  --ink: #242227;
+  color-scheme: dark;
+  --page: #141719;
+  --surface: #191c1e;
+  --panel: #1e2224;
+  --raised: #272c2e;
+  --line: #383e40;
+  --text: #edf0eb;
+  --secondary: #c0c7c3;
+  --muted: #a4ada8;
+  --accent: #c5abe9;
+  --paper: #e9e8de;
+  --ink: #242a29;
+  --paper-muted: #4d5551;
+  --terminal: #111416;
+  --terminal-green: #9ed6ac;
+  --warning: #f0aa99;
+  --radius: 6px;
+  --card-radius: 8px;
+  --card-padding: clamp(16px, 2.4vw, 24px);
+  --paper-header: #e1e2d8;
+  --paper-line: #c5c9be;
   --mono: "Roboto Mono", Consolas, monospace;
+  --trainer-background: linear-gradient(180deg, #14171924 0%, #141719ba 75%),
+    url("../assets/contours.svg") center top / cover fixed no-repeat,
+    radial-gradient(ellipse at 6% 0%, #211d2b 0%, var(--page) 62%);
+  --sans: "Segoe UI", system-ui, sans-serif;
+  --aui-font: var(--sans);
+  --aui-ink: var(--text);
+  --aui-muted: var(--secondary);
+  --aui-border: var(--line);
+  --aui-border-strong: #626768;
+  --aui-primary: var(--paper);
+  --aui-on-primary: var(--ink);
+  --aui-surface: var(--raised);
+  --aui-subtle: var(--panel);
+  --aui-radius: var(--radius);
+  --aui-focus: var(--accent);
+  --aui-blue: var(--accent);
 }
 
-* {
-  box-sizing: border-box;
-}
-
+* { box-sizing: border-box; }
 body {
   margin: 0;
   background: var(--page);
   color: var(--text);
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: var(--sans);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
+code, pre, kbd { font-family: var(--mono); }
 
 .checkpoint-container {
   display: flex;
   flex-direction: column;
   height: 100vh;
   height: 100dvh;
-  background: var(--page) url("../assets/contours.svg") center top / cover fixed no-repeat;
+  background: var(--trainer-background);
 }
 
 .checkpoint-nav {
+  z-index: 1;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  padding: 12px 24px;
+  gap: 32px;
+  min-height: 56px;
+  padding: 0 clamp(16px, 3vw, 40px);
   border-bottom: 1px solid var(--line);
-  background: rgba(18, 18, 19, 0.88);
-  font: 14px var(--mono);
-}
-
-.checkpoint-brand {
-  font-weight: 400;
+  background: var(--surface);
 }
 
 .checkpoint-indicators {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 16px;
+  margin-inline-start: auto;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+.level-label { color: var(--secondary); }
+.level-progress { display: grid; gap: 4px; font: 12px var(--mono); }
+.level-track { display: flex; gap: 2px; }
+.level-track span { width: 8px; height: 4px; background: var(--line); }
+.level-track [data-state="done"] { background: var(--accent); }
+.level-track [data-state="current"] { outline: 1px solid var(--accent); outline-offset: -1px; }
 
-.level-label {
-  color: #e6b800;
-  border: 1px solid #9c7900;
-  padding: 6px 10px;
+.exam-clock {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
 }
+.exam-clock svg { flex: none; color: var(--accent); }
+.exam-clock-reading { display: grid; gap: 2px; }
+.exam-clock-label { color: var(--secondary); font: 12px/1.15 var(--sans); }
+.exam-clock-value { font: 500 18px/1.12 var(--mono); }
+.exam-clock[data-urgent] :is(svg, .exam-clock-value) { color: var(--warning); }
 
 .checkpoint-content {
   flex: 1;
   min-height: 0;
   display: grid;
+  padding: clamp(12px, 2.4vw, 32px);
 }
 
 .panel-divider {
@@ -77,189 +122,242 @@ body {
   cursor: col-resize;
   touch-action: none;
 }
-
 .panel-divider:hover,
-.panel-divider:focus-visible,
-.panel-divider:active {
-  background-image: linear-gradient(var(--accent), var(--accent));
-  background-size: 3px 100%;
-}
+.panel-divider:active { background-image: linear-gradient(var(--accent), var(--accent)); }
+.panel-divider:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-.panel-divider:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.checkpoint-message,
-.problem-section {
-  padding: 24px;
-}
-
-.problem-section {
+.checkpoint-message {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  flex: 1;
+  gap: 16px;
   overflow: auto;
+  padding: 32px clamp(24px, 10vw, 160px);
 }
-
-.title,
-.checkpoint-message h1 {
-  margin: 0 0 16px;
-  font: 300 clamp(24px, 3vw, 34px) var(--mono);
+.checkpoint-message p { margin: 0; color: var(--muted); }
+.title, .checkpoint-message h1 {
+  margin: 0;
+  font: 500 clamp(24px, 3.4vw, 40px)/1.12 var(--sans);
+  letter-spacing: -.035em;
   overflow-wrap: anywhere;
+}
+.problem-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+.task-card-header {
+  flex: none;
+  padding: 4px 0;
+}
+.task-card-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+  margin-bottom: 4px;
+}
+.task-card-meta {
+  margin: 0;
+  color: var(--muted);
+  font: 12px/1.4 var(--sans);
+}
+.task-card-meta span { margin-inline: 2px; }
+.problem-section .title {
+  font: 500 clamp(20px, 2.2vw, 28px)/1.2 var(--mono);
+  letter-spacing: -.03em;
+}
+.problem-section .title:focus { outline: none; }
+.task-card-context .task-back { margin-inline-start: -8px; padding-inline: 8px; }
+.task-example pre:focus-visible {
+  outline: 2px solid #62527e;
+  outline-offset: 2px;
+}
+.task-card-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--card-padding);
+  border-radius: var(--card-radius);
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  scrollbar-width: thin;
+  scrollbar-color: #92998f transparent;
 }
 
 .task-sheet {
-  padding: clamp(16px, 2vw, 24px);
-  border-radius: 0;
-  background: var(--paper);
-  color: var(--ink);
-  line-height: 1.55;
+  max-width: 68ch;
+  font-size: 15px;
+  line-height: 1.65;
   overflow-wrap: anywhere;
 }
-
-.task-sheet p {
+.task-sheet > :first-child { margin-top: 0; }
+.task-sheet > :last-child { margin-bottom: 0; }
+.task-sheet p { margin: 0 0 8px; }
+.task-sheet h2 { margin: 24px 0 8px; font: 600 16px/1.4 var(--sans); }
+.task-sheet ul { margin: 8px 0 12px; padding-inline-start: 20px; }
+.task-sheet li + li { margin-top: 4px; }
+.task-sheet :is(p, h2, li) code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--paper-header);
+  font-size: .88em;
+}
+.task-example {
+  margin: 12px 0 16px;
+  border-radius: var(--radius);
+  background: var(--paper-header);
+  color: var(--ink);
+}
+.task-example pre {
   margin: 0;
-}
-
-.task-sheet p + p {
-  margin-top: 8px;
-}
-
-.task-sheet h2,
-.task-sheet h3 {
-  margin: 20px 0 8px;
-  font: 500 16px var(--mono);
-}
-
-.task-sheet pre {
-  margin: 12px 0;
-  padding: 12px;
+  padding: 10px 12px;
   overflow-x: auto;
-  border-radius: 0;
-  background: var(--panel);
-  color: var(--text);
-  font: 13px/1.5 var(--mono);
+  font: 12px/1.65 var(--mono);
 }
 
-.task-sheet pre:last-child {
-  margin-bottom: 0;
+.task-rules {
+  flex: none;
+  padding: 12px var(--card-padding);
+  border-radius: var(--card-radius);
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  font: 13px/1.45 var(--sans);
 }
+.task-rules h2 { margin: 0 0 4px; font: 600 13px/1.4 var(--sans); }
+.task-rules ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.task-rules code {
+  font: 12px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+.task-rules p { margin: 0; color: var(--paper-muted); }
 
-.editor-section,
-.editor-inner {
+.editor-section, .editor-inner {
   display: flex;
   flex-direction: column;
   min-height: 0;
   min-width: 0;
 }
-
 .editor-section {
-  background: #1b1b1e;
-}
-
-.editor-inner,
-.monaco-frame {
-  flex: 1;
-  min-height: 0;
-}
-
-.editor-controls {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 8px 12px;
-  border-top: 1px solid var(--line);
-}
-
-.btn-action-minimal {
-  min-height: 36px;
-  padding: 6px 14px;
+  overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 0;
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
   background: var(--panel);
-  color: var(--text);
+}
+.editor-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-block: 4px;
   font: 13px var(--mono);
-  cursor: pointer;
 }
+.editor-file span { color: var(--muted); font-weight: 500; }
+.editor-loading { color: var(--muted); font: 13px var(--mono); }
+.editor-inner, .monaco-frame { flex: 1; min-height: 0; }
+.editor-controls { display: flex; gap: 8px; }
 
-.btn-action-minimal.primary {
-  border-color: #7540ff;
-  background: #6530ff;
-  color: white;
+.ui-buttonc.trainer-action {
+  --ui-btnc-solid-hover: #dcded4;
+  --ui-btnc-shadow: inset 0 0 0 1px var(--line);
+  --ui-btnc-shadow-hover: inset 0 0 0 1px var(--aui-border-strong);
+  min-height: 36px;
 }
+.ui-buttonc.trainer-action[data-loading] .ui-buttonc__label { color: inherit; }
+.ui-buttonc.trainer-action[data-loading] .ui-buttonc__label::after { display: none; }
 
-.btn-action-minimal:focus-visible,
-.console-output:focus-visible {
+:where(button, input, select, .console-output):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.btn-action-minimal:disabled {
-  opacity: 0.65;
-  cursor: default;
-}
-
 .result-container {
+  flex-shrink: 0;
+  min-height: 72px;
   border-top: 1px solid var(--line);
-  background: var(--page);
+  background: var(--terminal);
 }
-
-.result-header {
-  padding: 10px 12px;
-  color: var(--muted);
-  font: 13px var(--mono);
+.terminal-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  font: 12px var(--mono);
 }
-
+.terminal-label { white-space: nowrap; }
+.terminal-label span, .terminal-prompt span { color: var(--terminal-green); }
+.result-header { color: var(--muted); text-align: end; }
+.result-header[data-verdict="ok"] { color: var(--terminal-green); }
+.result-header[data-verdict="error"] { color: var(--warning); }
+.terminal-prompt { margin: 0; padding: 8px 12px; color: var(--muted); font: 13px var(--mono); }
 .console-output {
-  max-height: 28vh;
+  max-height: 24vh;
   overflow: auto;
   margin: 0;
   padding: 0 12px 12px;
   color: var(--text);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font: 13px/1.55 var(--mono);
+  font: 13px/1.6 var(--mono);
 }
-
 .diagnostic-location {
   padding: 0;
   border: 0;
   background: none;
-  color: #c5aaff;
+  color: var(--accent);
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
 }
 
-.diagnostic-location:focus-visible {
-  outline: 2px solid var(--accent);
+@media (max-width: 800px) {
+  .checkpoint-nav { flex-wrap: wrap; gap: 0 16px; min-height: 44px; }
+  .checkpoint-nav .account-section-nav { flex-wrap: wrap; }
+  .checkpoint-indicators { gap: 12px; padding-block: 6px; }
+}
+@media (max-height: 500px) and (min-width: 761px) {
+  .problem-section { overflow-y: auto; }
+  .task-card-body { flex: none; overflow: visible; }
 }
 
 @media (max-width: 760px) {
-  .checkpoint-nav,
-  .problem-section,
-  .checkpoint-message {
-    padding-inline: 12px;
-  }
-
-  .checkpoint-content {
-    display: block;
-    overflow-y: auto;
-  }
-
-  .panel-divider {
-    display: none;
-  }
-
-  .problem-section {
-    overflow: visible;
-    padding-block: 16px;
-  }
-
-  .editor-section {
+  .checkpoint-content { display: block; overflow-y: auto; }
+  .panel-divider { display: none; }
+  .problem-section { margin-bottom: 12px; }
+  .task-card-body { overflow: visible; }
+  .monaco-frame { height: clamp(240px, 44dvh, 440px); flex: none; }
+  .ui-buttonc.trainer-action { min-height: 40px; }
+}
+@media (max-width: 620px) {
+  .checkpoint-indicators {
+    flex: 1 0 100%;
+    justify-content: space-between;
+    padding-block: 8px;
     border-top: 1px solid var(--line);
   }
+  .exam-clock { margin-inline-start: auto; }
+}
 
-  .monaco-frame {
-    height: clamp(240px, 44dvh, 440px);
-    flex: none;
-  }
+@media (max-width: 360px) {
+  .checkpoint-nav { padding-inline: 12px; gap: 0 8px; }
+  .level-track span { width: 6px; }
 }

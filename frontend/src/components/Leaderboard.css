@@ -1,0 +1,48 @@
+.leaderboard-heading { flex-wrap: wrap; }
+.leaderboard-results, .leaderboard-settings { margin-top: 20px; }
+.leaderboard-results p:last-child { margin-bottom: 0; }
+.leaderboard-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.leaderboard-table caption { text-align: left; color: var(--muted); padding-bottom: 12px; font-size: 13px; }
+.leaderboard-table thead th { color: var(--muted); font: 500 13px var(--sans); }
+.leaderboard-table tbody th { font-weight: 500; }
+.leaderboard-table td, .leaderboard-table th {
+  padding: 12px 8px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.leaderboard-table :is(th, td):first-child { padding-inline-start: 0; }
+.leaderboard-table :is(th, td):last-child { padding-inline-end: 0; }
+.leaderboard-table td:first-child, .leaderboard-table td:last-child { font-family: var(--mono); }
+.leaderboard-table tr > :first-child { width: clamp(3rem, 12vw, 7rem); }
+.leaderboard-table tr > :last-child { width: clamp(4.5rem, 18vw, 9rem); text-align: right; }
+.leaderboard-table td span { color: var(--muted); }
+.leaderboard-table tbody tr:first-child td:first-child { color: var(--accent); }
+.leaderboard-settings {
+  display: grid;
+  grid-template-columns: minmax(180px, .8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 12px 24px;
+}
+.leaderboard-settings > [role] { grid-column: 1 / -1; margin: 0; }
+.leaderboard-settings form { display: grid; gap: 4px; }
+.leaderboard-settings form label { font: 500 13px var(--sans); }
+.leaderboard-settings form small { margin-bottom: 4px; }
+.leaderboard-settings > button { justify-self: start; }
+@media (max-width: 720px) {
+  .leaderboard-settings { grid-template-columns: minmax(0, 1fr); }
+}
+.leaderboard-form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.leaderboard-form-actions input {
+  flex: 1 1 12rem;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text);
+  font: inherit;
+}
+.leaderboard-form-actions input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

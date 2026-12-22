@@ -1,10 +1,11 @@
-import { createRequire } from "node:module";
 import { Sandbox } from "@vercel/sandbox";
 
-const catalog = createRequire(import.meta.url)("./catalog.json");
+import { catalog } from "./catalog.mjs";
 const go = "/opt/checkpoint/go/bin/go";
-const env = { CGO_ENABLED: "0", GOPROXY: "off", GOSUMDB: "off", GOTOOLCHAIN: "local" };
-const outputLimit = 16 * 1024;
+const checker = "/opt/checkpoint/checkpoint-judge";
+const env = { CGO_ENABLED: "0", GOPROXY: "off", GOSUMDB: "off", GOTOOLCHAIN: "local", GOWORK: "off" };
+// Room for Base64 encoding of both streams, which share the runner's 16 KiB cap.
+const logLimit = 32 * 1024;
 
 async function command(sandbox, cmd, args, signal, sudo = false) {
   const process = await sandbox.runCommand({ cmd, args, env, signal, sudo, detached: true });
@@ -12,7 +13,7 @@ async function command(sandbox, cmd, args, signal, sudo = false) {
   let size = 0;
   for await (const { stream, data } of process.logs({ signal })) {
     size += Buffer.byteLength(data);
-    if (size > outputLimit) return { truncated: true };
+    if (size > logLimit) return { truncated: true };
     streams[stream].push(data);
   }
   const result = await process.wait({ signal });
@@ -35,6 +36,11 @@ func main() {
   }
 }
 `;
+}
+
+function solutionDiagnostics(output) {
+  const lines = output.split("\n").filter(line => /^(\.\/)?piscine\/solution\.go:/.test(line));
+  return lines.join("\n") || "Check the required function name and signature.";
 }
 
 export async function judge({ problemId, code, mode }, createSandbox = options => Sandbox.create(options)) {
@@ -64,29 +70,41 @@ export async function judge({ problemId, code, mode }, createSandbox = options =
     if (!standalone) files["main.go"] = functionHarness(problem);
     await sandbox.writeFiles(Object.entries(files).map(([path, content]) => ({ path, content: Buffer.from(content) })), { signal });
 
-    const check = await command(sandbox, "/opt/checkpoint/check-source", [solution, mode === "submit" ? (standalone ? "main" : "piscine") : ""], signal);
+    const rules = mode === "run" ? ["run"] : [standalone ? "main" : "piscine", ...problem.Rules];
+    const check = await command(sandbox, checker, ["check", solution, ...rules], signal);
     if (check.truncated) return { status: "Output Limit Exceeded" };
-    if (check.exitCode !== 0) return { status: "Compilation Error", output: check.stderr || check.stdout };
+    if (check.exitCode === 1 || check.exitCode === 3) {
+      return { status: check.exitCode === 3 ? "Restricted Code" : "Compilation Error", output: check.stderr || check.stdout };
+    }
+    if (check.exitCode !== 0) throw new Error("Could not start the source checker");
 
     const build = await command(sandbox, go, ["build", "-mod=readonly", "-o", "./solution", "."], signal);
     if (build.truncated) return { status: "Output Limit Exceeded" };
-    if (build.exitCode !== 0) return { status: "Compilation Error", output: build.stderr || build.stdout };
-    const install = await command(sandbox, "install", ["-m", "555", "./solution", "/opt/checkpoint/solution"], signal, true);
+    if (build.exitCode !== 0) {
+      const output = build.stderr || build.stdout;
+      return { status: "Compilation Error", output: standalone ? output : solutionDiagnostics(output) };
+    }
+    const binary = "/opt/checkpoint/solution";
+    const install = await command(sandbox, "install", ["-m", "555", "./solution", binary], signal, true);
     if (install.exitCode !== 0) throw new Error("Could not prepare the compiled solution");
 
     const tests = mode === "run" ? [{ Call: "" }] : problem.Tests;
     for (const [index, test] of tests.entries()) {
       const args = standalone ? (test.Call.match(/"[^"]*"|[^ "]+/g) || []).map(arg => arg.replace(/^"|"$/g, "")) : [String(index)];
-      const argsForRun = ["-u", "checkpoint-runner", "--", "timeout", "-k", "1s", "3s", "/opt/checkpoint/solution", ...args];
-      const commandArgs = standalone && mode === "submit"
-        ? ["-c", 'exec runuser "$@" 2>&1', "run", ...argsForRun]
-        : argsForRun;
-      const ran = await command(sandbox, standalone && mode === "submit" ? "sh" : "runuser", commandArgs, signal, true);
+      const ran = await command(sandbox, "runuser", ["-u", "checkpoint-runner", "--", checker, "run", binary, ...args], signal, true);
       if (ran.truncated) return { status: "Output Limit Exceeded" };
-      if (ran.exitCode === 124 || ran.exitCode === 137) return { status: "Time Limit Exceeded" };
-      if (ran.exitCode !== 0) return { status: "Runtime Error", output: mode === "run" ? ran.stderr || ran.stdout : undefined };
-      if (mode === "run") return { status: "Run Finished", output: ran.stdout };
-      if (ran.stdout.trim() !== test.Expected.trim()) return { status: "Wrong Answer" };
+      if (ran.exitCode !== 0) throw new Error("Could not start the solution runner");
+
+      const { Status, Stdout, Stderr } = JSON.parse(ran.stdout);
+      if (Status) {
+        if (mode === "run" && Status === "Runtime Error") {
+          return { status: Status, output: Buffer.from(Stderr ?? "", "base64").toString() };
+        }
+        return { status: Status };
+      }
+      const actual = Buffer.from(Stdout ?? "", "base64");
+      if (mode === "run") return { status: "Run Finished", output: actual.toString() };
+      if (!actual.equals(Buffer.from(test.Expected))) return { status: "Wrong Answer" };
     }
     return { status: "Accepted" };
   } catch (error) {

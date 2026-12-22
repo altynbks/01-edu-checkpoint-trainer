@@ -41,6 +41,10 @@ func main() {
 
 	r := gin.Default()
 	r.GET("/api/checkpoint", checkpoint.Status)
+	r.GET("/api/profile", checkpoint.Profile)
+	r.GET("/api/leaderboard", checkpoint.Leaderboard)
+	r.PUT("/api/leaderboard", checkpoint.Leaderboard)
+	r.DELETE("/api/leaderboard", checkpoint.Leaderboard)
 	r.POST("/api/checkpoint", checkpoint.Status)
 	r.POST("/run", checkpoint.Submit)
 	r.POST("/api/submit", checkpoint.Submit)

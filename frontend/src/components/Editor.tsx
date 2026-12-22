@@ -1,3 +1,5 @@
+import { Button } from "./affectui/button-clean";
+import { Play, Check } from "lucide-react";
 import { RefObject, useEffect, useRef, useState } from "react";
 import MonacoEditor, { Monaco, OnMount } from "@monaco-editor/react";
 import { Problem } from "../data/problems";
@@ -6,6 +8,8 @@ import { starterCode } from "../data/starterCode";
 export interface Position {
   level: number;
   problemId?: number;
+  examId?: string;
+  rules?: string[];
   completed: boolean;
   expiresAt?: number;
   serverNow?: number;
@@ -16,6 +20,7 @@ export interface AttemptResult {
   status: string;
   output?: string;
   checkpoint?: Position;
+  action?: "run" | "submit";
   diagnosticFile?: "main.go" | "solution.go";
 }
 
@@ -26,7 +31,10 @@ interface EditorProps {
   advancing: boolean;
   draftKey: string;
   editorRef: RefObject<CodeEditor | null>;
-  onResult: (result: AttemptResult) => void;
+  token?: string;
+  examId?: string;
+  practice?: boolean;
+  onResult: (result: AttemptResult, mode: "run" | "submit") => void;
 }
 
 const editorOptions = {
@@ -53,17 +61,17 @@ function defineTheme(monaco: Monaco) {
   monaco.editor.defineTheme("checkpoint", {
     base: "vs-dark",
     inherit: true,
-    rules: [{ token: "", foreground: "ddd9e4" }],
+    rules: [{ token: "", foreground: "e5e7e2" }],
     colors: {
-      "editor.background": "#1b1b1e",
-      "editorGutter.background": "#1b1b1e",
-      "editorLineNumber.foreground": "#a9a1b2",
-      "editorCursor.foreground": "#c5aaff",
+      "editor.background": "#191c1e",
+      "editorGutter.background": "#191c1e",
+      "editorLineNumber.foreground": "#9da5a4",
+      "editorCursor.foreground": "#e5e7e2",
     },
   });
 }
 
-export default function Editor({ problem, advancing, draftKey, editorRef, onResult }: EditorProps) {
+export default function Editor({ problem, advancing, draftKey, editorRef, onResult, token, examId, practice }: EditorProps) {
   const [code, setCode] = useState(() => {
     try {
       return localStorage.getItem(draftKey) ?? starterCode(problem);
@@ -85,21 +93,21 @@ export default function Editor({ problem, advancing, draftKey, editorRef, onResu
     setLoadingAction(mode);
 
     try {
-      const response = await fetch("/run", {
+      const response = await fetch(practice ? "/api/practice" : "/run", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ problemId: problem.id, code, mode }),
+        headers: { "Content-Type": "application/json", ...(token && { Authorization: "Bearer " + token }) },
+        body: JSON.stringify({ problemId: problem.id, code, mode, examId }),
         signal: request.signal,
       });
       const result: AttemptResult = await response.json();
       if (typeof result?.status !== "string") throw new Error("Invalid result");
-      if (result.status === "Compilation Error") {
+      if (result.status === "Compilation Error" || result.status === "Restricted Code") {
         result.diagnosticFile = mode === "submit" && starterCode(problem).startsWith("package piscine")
           ? "solution.go" : "main.go";
       }
-      if (!request.signal.aborted) onResult(result);
+      if (!request.signal.aborted) onResult({ ...result, action: mode }, mode);
     } catch {
-      if (!request.signal.aborted) onResult({ status: "Could not reach the Go runner" });
+      if (!request.signal.aborted) onResult({ status: "Could not reach the Go runner", action: mode }, mode);
     } finally {
       activeRequest.current = null;
       if (!request.signal.aborted) setLoadingAction(undefined);
@@ -108,6 +116,20 @@ export default function Editor({ problem, advancing, draftKey, editorRef, onResu
 
   return (
     <div className="editor-inner">
+      <header className="editor-toolbar">
+        <div className="editor-file"><span aria-hidden="true">Go</span>
+          {starterCode(problem).startsWith("package piscine") ? "solution.go" : "main.go"}
+        </div>
+        <div className="editor-controls">
+          <Button className="trainer-action" variant="secondary" size="lg" icon={<Play />}
+            onClick={() => handleAction("run")} loading={loadingAction === "run"}
+            title="Run (Ctrl+Enter or ⌘+Enter)" aria-keyshortcuts="Control+Enter Meta+Enter"
+            disabled={loadingAction === "submit" || advancing}>Run</Button>
+          <Button className="trainer-action" size="lg" icon={<Check />}
+            onClick={() => handleAction("submit")} loading={loadingAction === "submit"}
+            disabled={loadingAction === "run" || advancing}>Submit</Button>
+        </div>
+      </header>
       <div className="monaco-frame" onKeyDownCapture={(event) => {
         if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey) ||
           event.shiftKey || event.altKey || event.nativeEvent.isComposing) return;
@@ -116,6 +138,7 @@ export default function Editor({ problem, advancing, draftKey, editorRef, onResu
         if (!event.repeat) void handleAction("run");
       }}>
         <MonacoEditor height="100%" language="go" theme="checkpoint" value={code}
+          loading={<span className="editor-loading" role="status">Loading Go editor…</span>}
           onMount={(editor) => { editorRef.current = editor; }}
           onChange={(value) => {
             const draft = value ?? "";
@@ -126,13 +149,6 @@ export default function Editor({ problem, advancing, draftKey, editorRef, onResu
               // The editor remains usable when browser storage is unavailable.
             }
           }} options={editorOptions} beforeMount={defineTheme} />
-      </div>
-      <div className="editor-controls">
-        <button className="btn-action-minimal" type="button" onClick={() => handleAction("run")}
-          title="Run (Ctrl+Enter or ⌘+Enter)" aria-keyshortcuts="Control+Enter Meta+Enter"
-          disabled={Boolean(loadingAction) || advancing}>{loadingAction === "run" ? "Running…" : "Run"}</button>
-        <button className="btn-action-minimal primary" type="button" onClick={() => handleAction("submit")}
-          disabled={Boolean(loadingAction) || advancing}>{loadingAction === "submit" ? "Submitting…" : "Submit"}</button>
       </div>
     </div>
   );

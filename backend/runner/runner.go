@@ -4,45 +4,22 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"go/parser"
-	"go/token"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
 
+	"go-playground/judge"
 	"go-playground/problems"
 )
 
 type Result struct {
-	Status string       `json:"status"`
-	Output string       `json:"output"`
-	Tests  []TestResult `json:"tests,omitempty"`
+	Status string `json:"status"`
+	Output string `json:"output"`
 }
 
-type TestResult struct {
-	Call     string `json:"call"`
-	Expected string `json:"expected"`
-	Actual   string `json:"actual"`
-	Status   string `json:"status"`
-}
-
-const sandboxTimeout = 180 * time.Second
-
-var allowedImports = map[string]bool{
-	"github.com/01-edu/z01": true,
-	"os":                    true,
-	"fmt":                   true,
-	"strings":               true,
-	"strconv":               true,
-	"unicode":               true,
-	"time":                  true,
-	"sort":                  true,
-	"math":                  true,
-	"bufio":                 true,
-	"regexp":                true,
-}
+const buildTimeout = 80 * time.Second
 
 func setEnvVar(env []string, key, value string) []string {
 	prefix := key + "="
@@ -107,34 +84,6 @@ replace github.com/01-edu/z01 => ./z01
 	return goModContent, env, nil
 }
 
-func classifyGoRunError(output string) string {
-	lower := strings.ToLower(output)
-	if strings.Contains(lower, "panic:") || strings.Contains(lower, "fatal error:") {
-		return "Runtime Error"
-	}
-	return "Compilation Error"
-}
-
-func pickCommandErrorOutput(runErr error, outputs ...string) string {
-	for _, out := range outputs {
-		trimmed := strings.TrimSpace(out)
-		if trimmed != "" {
-			return trimmed
-		}
-	}
-	if runErr != nil {
-		return runErr.Error()
-	}
-	return "Unknown command error."
-}
-
-func timeoutResult() Result {
-	return Result{
-		Status: "Time Limit Exceeded",
-		Output: fmt.Sprintf("Execution exceeded time limit (%ds).", int(sandboxTimeout.Seconds())),
-	}
-}
-
 func splitArgs(call string) []string {
 	var args []string
 	var current strings.Builder
@@ -165,250 +114,113 @@ func splitArgs(call string) []string {
 	return args
 }
 
-func validateImports(code string) error {
-	fset := token.NewFileSet()
-	f, err := parser.ParseFile(fset, "src.go", code, parser.ImportsOnly)
-	if err != nil {
-		return nil
-	}
-	for _, spec := range f.Imports {
-		pkg := strings.Trim(spec.Path.Value, `"`)
-		if !allowedImports[pkg] && !strings.Contains(pkg, "sandbox") {
-			return fmt.Errorf("Import of package '%s' is not allowed", pkg)
-		}
-	}
-	return nil
-}
-
-func validatePackage(code string, isMainFunction bool) error {
-	fset := token.NewFileSet()
-	f, err := parser.ParseFile(fset, "src.go", code, parser.PackageClauseOnly)
-	if err != nil {
-		return fmt.Errorf("Syntax error in package declaration")
-	}
-	pkgName := f.Name.Name
-	if isMainFunction {
-		if pkgName != "main" {
-			return fmt.Errorf("Task requires 'package main', but found 'package %s'", pkgName)
-		}
-	} else {
-		if pkgName == "main" {
-			return fmt.Errorf("Task requires 'package piscine', but found 'package main'")
-		}
-		if pkgName != "piscine" {
-			return fmt.Errorf("Task requires 'package piscine', but found 'package %s'", pkgName)
-		}
-	}
-	return nil
-}
-
 func RunGoCode(code string, problem problems.Problem, mode string) Result {
-	ctx, cancel := context.WithTimeout(context.Background(), sandboxTimeout)
-	defer cancel()
-
-	isMainProblem := (problem.Function == "main")
-
-	if mode == "run" {
-		if err := validateImports(code); err != nil {
-			return Result{Status: "Security Error", Output: err.Error()}
-		}
-		return runFreeMode(ctx, code)
+	standalone := mode == "run" || problem.Function == "main"
+	filename, packageName := "main.go", "main"
+	if !standalone {
+		filename, packageName = "piscine/solution.go", "piscine"
 	}
-
+	var rules []string
 	if mode == "submit" {
-		if err := validatePackage(code, isMainProblem); err != nil {
-			return Result{Status: "Compilation Error", Output: err.Error()}
-		}
+		rules = problem.Rules()
 	}
-	if err := validateImports(code); err != nil {
-		return Result{Status: "Security Error", Output: err.Error()}
+	if status, diagnostic := judge.CheckSource(filename, code, packageName, rules); status != "" {
+		return Result{Status: status, Output: diagnostic}
 	}
 
-	dir, tempErr := os.MkdirTemp("", "sandbox-*")
-	if tempErr != nil {
-		return Result{Status: "Error", Output: "Failed to create sandbox."}
+	dir, err := os.MkdirTemp("", "checkpoint-")
+	if err != nil {
+		return Result{Status: "Go runner unavailable"}
 	}
 	defer os.RemoveAll(dir)
-
-	// ОПТИМИЗАЦИЯ: Настройка окружения (без интернета и проверок сумм)
-
-	// Динамическое определение пути к библиотеке z01 для переносимости
-
-	// ОПТИМИЗАЦИЯ: Создаем go.mod мгновенно с директивой replace
-	goModContent, env, err := buildSandboxConfig(dir)
+	goMod, env, err := buildSandboxConfig(dir)
 	if err != nil {
-		return Result{Status: "Error", Output: "Failed to initialize sandbox."}
+		return Result{Status: "Go runner unavailable"}
 	}
-	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goModContent), 0644); err != nil {
-		return Result{Status: "Error", Output: "Failed to write sandbox go.mod."}
+	files := map[string]string{"go.mod": goMod, filename: code}
+	tests := problem.GradingTests()
+	if mode == "run" {
+		tests = []problems.Test{{}}
 	}
-
-	// Подготовка файлов
-	if isMainProblem {
-		if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0644); err != nil {
-			return Result{Status: "Error", Output: "Failed to write sandbox main.go."}
+	if !standalone {
+		if err := os.Mkdir(filepath.Join(dir, "piscine"), 0700); err != nil {
+			return Result{Status: "Go runner unavailable"}
 		}
-	} else {
-		piscineDir := filepath.Join(dir, "piscine")
-		if err := os.MkdirAll(piscineDir, 0755); err != nil {
-			return Result{Status: "Error", Output: "Failed to create sandbox piscine directory."}
-		}
-		if err := os.WriteFile(filepath.Join(piscineDir, "solution.go"), []byte(code), 0644); err != nil {
-			return Result{Status: "Error", Output: "Failed to write sandbox solution.go."}
-		}
-		wrapper := generateMainWrapper(problem)
-		if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(wrapper), 0644); err != nil {
-			return Result{Status: "Error", Output: "Failed to write sandbox wrapper main.go."}
+		files["main.go"] = functionHarness(problem, tests)
+	}
+	for name, content := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0600); err != nil {
+			return Result{Status: "Go runner unavailable"}
 		}
 	}
 
-	// КОМПИЛЯЦИЯ И ЗАПУСК
-	if isMainProblem {
-		exePath := filepath.Join(dir, "app.exe")
-		buildCmd := exec.CommandContext(ctx, "go", "build", "-mod=readonly", "-o", exePath, ".")
-		buildCmd.Dir = dir
-		buildCmd.Env = env
-		if out, err := buildCmd.CombinedOutput(); err != nil {
-			if ctx.Err() == context.DeadlineExceeded {
-				return timeoutResult()
-			}
-			return Result{Status: "Compilation Error", Output: pickCommandErrorOutput(err, string(out))}
+	buildCtx, cancel := context.WithTimeout(context.Background(), buildTimeout)
+	defer cancel()
+	binary := filepath.Join(dir, "solution.exe")
+	build := exec.CommandContext(buildCtx, "go", "build", "-mod=readonly", "-o", binary, ".")
+	build.Dir = dir
+	build.Env = append(env, "CGO_ENABLED=0", "GOTOOLCHAIN=local", "GOFLAGS=", "GOWORK=off")
+	if output, err := build.CombinedOutput(); err != nil {
+		if buildCtx.Err() != nil {
+			return Result{Status: "Time Limit Exceeded"}
 		}
+		diagnostic := string(output)
+		if !standalone {
+			diagnostic = solutionDiagnostics(diagnostic)
+		}
+		return Result{Status: "Compilation Error", Output: diagnostic}
+	}
 
-		var testResults []TestResult
-		allPassed := true
-		testsToRun := problem.Tests
-		if mode == "run" && len(testsToRun) > 0 {
-			testsToRun = testsToRun[:1]
+	for index, test := range tests {
+		args := []string{fmt.Sprint(index)}
+		if standalone {
+			args = splitArgs(test.Call)
 		}
-
-		for _, t := range testsToRun {
-			args := splitArgs(t.Call)
-			testCmd := exec.CommandContext(ctx, exePath, args...)
-			var outB bytes.Buffer
-			testCmd.Stderr = &outB
-			testCmd.Stdout = &outB
-			if err := testCmd.Run(); err != nil {
-				if ctx.Err() == context.DeadlineExceeded {
-					return timeoutResult()
-				}
-				return Result{Status: "Runtime Error", Output: pickCommandErrorOutput(err, outB.String())}
+		result := judge.Execute(context.Background(), dir, binary, args)
+		if result.Status != "" {
+			output := ""
+			if mode == "run" && result.Status == "Runtime Error" {
+				output = string(result.Stderr)
 			}
-			actual := outB.String()
-			status := "Pass"
-			if strings.TrimSpace(actual) != strings.TrimSpace(t.Expected) {
-				allPassed = false
-				status = "Fail"
-			}
-			testResults = append(testResults, TestResult{Call: t.Call, Expected: t.Expected, Actual: actual, Status: status})
-		}
-		status := "Accepted"
-		if !allPassed {
-			status = "Wrong Answer"
+			return Result{Status: result.Status, Output: output}
 		}
 		if mode == "run" {
-			status = "Run Finished"
+			return Result{Status: "Run Finished", Output: string(result.Stdout)}
 		}
-		return Result{Status: status, Tests: testResults}
-	}
-
-	runCmd := exec.CommandContext(ctx, "go", "run", "-mod=readonly", "main.go")
-	runCmd.Dir = dir
-	runCmd.Env = env
-	var stdoutB bytes.Buffer
-	var stderrB bytes.Buffer
-	runCmd.Stdout = &stdoutB
-	runCmd.Stderr = &stderrB
-	if err := runCmd.Run(); err != nil {
-		if ctx.Err() == context.DeadlineExceeded {
-			return timeoutResult()
+		if !bytes.Equal(result.Stdout, []byte(test.Expected)) {
+			return Result{Status: "Wrong Answer"}
 		}
-		errOutput := pickCommandErrorOutput(err, stderrB.String(), stdoutB.String())
-		return Result{Status: classifyGoRunError(errOutput), Output: errOutput}
 	}
-
-	return parseOutput(stdoutB.String(), problem, mode)
+	return Result{Status: "Accepted"}
 }
 
-func runFreeMode(ctx context.Context, code string) Result {
-	dir, tempErr := os.MkdirTemp("", "sandbox-free-*")
-	if tempErr != nil {
-		return Result{Status: "Error", Output: "Failed to create sandbox."}
+func functionHarness(problem problems.Problem, tests []problems.Test) string {
+	var source strings.Builder
+	source.WriteString("package main\nimport \"os\"\nimport \"sandbox/piscine\"\n")
+	if !problem.IsVoid {
+		source.WriteString("import \"fmt\"\n")
 	}
-	defer os.RemoveAll(dir)
-	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0644); err != nil {
-		return Result{Status: "Error", Output: "Failed to write sandbox main.go."}
-	}
-
-
-	goModContent, env, err := buildSandboxConfig(dir)
-	if err != nil {
-		return Result{Status: "Error", Output: "Failed to initialize sandbox."}
-	}
-	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(goModContent), 0644); err != nil {
-		return Result{Status: "Error", Output: "Failed to write sandbox go.mod."}
-	}
-
-	var stdoutB bytes.Buffer
-	var stderrB bytes.Buffer
-	cmdRun := exec.CommandContext(ctx, "go", "run", "-mod=readonly", "main.go")
-	cmdRun.Dir = dir
-	cmdRun.Env = env
-	cmdRun.Stdout = &stdoutB
-	cmdRun.Stderr = &stderrB
-	if err := cmdRun.Run(); err != nil {
-		if ctx.Err() == context.DeadlineExceeded {
-			return timeoutResult()
+	source.WriteString("func main() { switch os.Args[1] {\n")
+	for index, test := range tests {
+		call := strings.Replace(test.Call, problem.Function, "piscine."+problem.Function, 1)
+		if !problem.IsVoid {
+			call = "fmt.Println(" + call + ")"
 		}
-		errOutput := pickCommandErrorOutput(err, stderrB.String(), stdoutB.String())
-		return Result{Status: classifyGoRunError(errOutput), Output: errOutput}
+		fmt.Fprintf(&source, "case %q: %s\n", fmt.Sprint(index), call)
 	}
-
-	return Result{Status: "Run Finished", Output: stdoutB.String()}
+	source.WriteString("} }\n")
+	return source.String()
 }
 
-func generateMainWrapper(problem problems.Problem) string {
-	var bridge strings.Builder
-	bridge.WriteString("package main\n\nimport (\n\t\"fmt\"\n\t\"sandbox/piscine\"\n)\n\nfunc main() {\n")
-	for i, t := range problem.Tests {
-		bridge.WriteString(fmt.Sprintf("\tfmt.Print(\"__SEP_%d__\")\n", i))
-		call := strings.Replace(t.Call, problem.Function, "piscine."+problem.Function, 1)
-		if problem.IsVoid {
-			bridge.WriteString(fmt.Sprintf("\t%s\n", call))
-		} else {
-			bridge.WriteString(fmt.Sprintf("\tfmt.Println(%s)\n", call))
+func solutionDiagnostics(output string) string {
+	var diagnostics []string
+	for _, line := range strings.Split(output, "\n") {
+		if strings.HasPrefix(line, "piscine/solution.go:") || strings.HasPrefix(line, "./piscine/solution.go:") {
+			diagnostics = append(diagnostics, line)
 		}
 	}
-	bridge.WriteString("}\n")
-	return bridge.String()
-}
-
-func parseOutput(output string, problem problems.Problem, mode string) Result {
-	parts := strings.Split(output, "__SEP_")
-	var testResults []TestResult
-	allPassed := true
-	for i, t := range problem.Tests {
-		actual := ""
-		prefix := fmt.Sprintf("%d__", i)
-		for _, part := range parts {
-			if strings.HasPrefix(part, prefix) {
-				actual = strings.TrimPrefix(part, prefix)
-				break
-			}
-		}
-		status := "Pass"
-		if strings.TrimSpace(actual) != strings.TrimSpace(t.Expected) {
-			allPassed = false
-			status = "Fail"
-		}
-		testResults = append(testResults, TestResult{Call: t.Call, Expected: t.Expected, Actual: actual, Status: status})
+	if len(diagnostics) == 0 {
+		return "Check the required function name and signature."
 	}
-	status := "Accepted"
-	if !allPassed {
-		status = "Wrong Answer"
-	}
-	if mode == "run" {
-		status = "Run Finished"
-	}
-	return Result{Status: status, Tests: testResults}
+	return strings.Join(diagnostics, "\n")
 }

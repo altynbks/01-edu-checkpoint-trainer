@@ -13,9 +13,16 @@ export default function ResultBox({
   const lines = output?.output?.split("\n");
   return (
     <div className="result-container">
-      <div className="result-header" role="status" tabIndex={-1} ref={statusRef}>
-        {output?.status ?? "Results"}
+      <div className="terminal-bar">
+        <span className="terminal-label"><span aria-hidden="true">&gt;_</span> Terminal</span>
+        <div className="result-header" role="status" tabIndex={-1} ref={statusRef}
+          data-verdict={!output ? undefined : output.status === "Accepted" || output.status === "Run Finished" ? "ok" : "error"}>
+          {output?.status ?? "Ready"}
+        </div>
       </div>
+      {output?.action && <p className="terminal-prompt" aria-hidden="true">
+        <span>$</span> {output.action}
+      </p>}
       {lines && <pre className="console-output" tabIndex={0}>{lines.map((line, index) => {
         const location = /^((?:.*[/\\])?(main\.go|solution\.go):([1-9]\d*)(?::([1-9]\d*))?):/.exec(line);
         return <Fragment key={index}>

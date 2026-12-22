@@ -1,6 +1,9 @@
+import { Button } from "./affectui/button-clean";
 import { useEffect, useRef, useState } from "react";
 import Editor, { AttemptResult, CodeEditor, Position } from "./Editor";
 import ResultBox from "./ResultBox";
+import TaskCard from "./TaskDescription";
+import { ExamClock, LevelProgress, TrainerHeader } from "./TrainerHeader";
 import { problems } from "../data/problems";
 import "./Checkpoint.css";
 
@@ -12,12 +15,7 @@ function withDeadline(position: Position): ExamPosition {
   return { ...position, clientDeadline: performance.now() + position.expiresAt - position.serverNow };
 }
 
-function formatTime(seconds: number) {
-  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
-    .map((part) => String(part).padStart(2, "0")).join(":");
-}
-
-export default function Checkpoint() {
+export default function Checkpoint({ token, navigation }: { token?: string; navigation?: React.ReactNode }) {
   const [position, setPosition] = useState<ExamPosition>();
   const [loadError, setLoadError] = useState("");
   const [reload, setReload] = useState(0);
@@ -48,7 +46,7 @@ export default function Checkpoint() {
 
   useEffect(() => {
     const request = new AbortController();
-    fetch("/api/checkpoint", { signal: request.signal })
+    fetch("/api/checkpoint", { signal: request.signal, ...(token && { headers: { Authorization: "Bearer " + token } }) })
       .then(async (response) => {
         if (response.status === 404 || response.headers.get("content-type")?.includes("text/html")) {
           if (!request.signal.aborted) setLoadError("The checkpoint API is unavailable on this site.");
@@ -65,7 +63,7 @@ export default function Checkpoint() {
         if (!request.signal.aborted) setLoadError("Could not load your checkpoint.");
       });
     return () => request.abort();
-  }, [reload]);
+  }, [reload, token]);
 
   useEffect(() => {
     if (!next) return;
@@ -103,7 +101,7 @@ export default function Checkpoint() {
     setRestarting(true);
     setLoadError("");
     try {
-      const response = await fetch("/api/checkpoint", { method: "POST" });
+      const response = await fetch("/api/checkpoint", { method: "POST", ...(token && { headers: { Authorization: "Bearer " + token } }) });
       if (!response.ok && response.status !== 409) throw new Error("Could not start another exam");
       const data: Position = await response.json();
       setResult(undefined);
@@ -116,7 +114,7 @@ export default function Checkpoint() {
   };
 
   const problem = problems.find((item) => item.id === position?.problemId);
-  const draftKey = `checkpoint.draft.${position?.expiresAt ?? "legacy"}.${problem?.id}`;
+  const draftKey = `checkpoint.draft.${position?.examId ?? position?.expiresAt ?? "legacy"}.${problem?.id}`;
   const resizePanels = (width: number) => {
     const bounded = Math.min(70, Math.max(30, width));
     setProblemWidth(bounded);
@@ -140,42 +138,23 @@ export default function Checkpoint() {
 
   return (
     <div className="checkpoint-container">
-      <header className="checkpoint-nav">
-        <strong className="checkpoint-brand">Checkpoint Trainer</strong>
-        {position && <div className="checkpoint-indicators">
-          {seconds !== undefined && <span role="timer" aria-label="Time remaining">{formatTime(seconds)}</span>}
-          <span className="level-label">Level {String(position.level).padStart(2, "0")}</span>
-        </div>}
-      </header>
+      <TrainerHeader navigation={navigation}>
+        {position && <LevelProgress level={position.level} completed={position.completed} />}
+        <ExamClock seconds={position?.expired ? 0 : seconds} completed={position?.completed} />
+      </TrainerHeader>
       {position?.completed || expired ? (
         <main className="checkpoint-message">
           <h1>{position?.completed ? "All levels completed" : "Time expired"}</h1>
-          <button className="btn-action-minimal" type="button" onClick={restart} disabled={restarting}>
+          <Button className="trainer-action" size="lg" onClick={restart} disabled={restarting}>
             {restarting ? "Starting…" : "Start new exam"}
-          </button>
+          </Button>
           {loadError && <p role="status">{loadError}</p>}
         </main>
       ) : problem ? (
         <main className="checkpoint-content" style={{
           gridTemplateColumns: `minmax(0, ${problemWidth}fr) 10px minmax(0, ${100 - problemWidth}fr)`,
         }}>
-          <section className="problem-section" id="problem-panel">
-            <h1 className="title">{problem.title}</h1>
-            <div className="task-sheet">
-              {problem.description.split(/(```[\s\S]*?```)/g).map((part, index) => {
-                if (part.startsWith("```")) {
-                  const code = part.slice(3, -3).trim().replace(/^(console|go|bash)\n/, "");
-                  return <pre key={index}><code>{code}</code></pre>;
-                }
-                return part.trim().split("\n").filter((line) => line.trim()).map((line, lineIndex) => {
-                  const key = index + ":" + lineIndex;
-                  if (line.startsWith("###")) return <h3 key={key}>{line.slice(3).trim()}</h3>;
-                  if (line.startsWith("##")) return <h2 key={key}>{line.slice(2).trim()}</h2>;
-                  return <p key={key}>{line}</p>;
-                });
-              })}
-            </div>
-          </section>
+          <TaskCard id="problem-panel" problem={problem} rules={position?.rules} />
           <div className="panel-divider" role="separator" tabIndex={0}
             aria-label="Task panel width" aria-orientation="vertical" aria-controls="problem-panel"
             aria-valuemin={30} aria-valuemax={70} aria-valuenow={problemWidth}
@@ -206,7 +185,7 @@ export default function Checkpoint() {
           />
           <section className="editor-section" aria-label="Go editor and results">
             <Editor key={draftKey} draftKey={draftKey} problem={problem} advancing={Boolean(next)}
-              editorRef={editorRef} onResult={handleResult} />
+              editorRef={editorRef} onResult={handleResult} token={token} examId={position?.examId} />
             <ResultBox output={result} statusRef={statusRef} onGoTo={goToCode} />
           </section>
         </main>
@@ -214,10 +193,10 @@ export default function Checkpoint() {
         <main className="checkpoint-message">
           <p role="status">{loadError || "Loading checkpoint…"}</p>
           {loadError && (
-            <button className="btn-action-minimal" type="button" onClick={() => {
+            <Button className="trainer-action" variant="secondary" onClick={() => {
               setLoadError("");
               setReload((value) => value + 1);
-            }}>Retry</button>
+            }}>Retry</Button>
           )}
         </main>
       )}

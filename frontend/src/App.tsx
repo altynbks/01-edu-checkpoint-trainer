@@ -1,4 +1,12 @@
+import { useEffect, useState } from "react";
+import type { Session } from "@supabase/auth-js";
+import { CodeXml, ListChecks, Trophy, UserRound } from "lucide-react";
+import { auth } from "./account";
+import { Account, SignIn } from "./components/Account";
 import Checkpoint from "./components/Checkpoint";
+import Practice from "./components/Practice";
+import { Leaderboard } from "./components/Leaderboard";
+import { TrainerHeader } from "./components/TrainerHeader";
 import "./App.css";
 
 // --- ГЛОБАЛЬНЫЙ ФИКС ОШИБКИ RESIZEOBSERVER ---
@@ -34,11 +42,61 @@ if (typeof window !== "undefined" && window.ResizeObserver) {
 }
 
 function App() {
-  return (
-    <div className="app-container">
-      <Checkpoint />
-    </div>
-  );
+  const [session, setSession] = useState<Session | null>();
+  const [screen, setScreen] = useState<"exam" | "account" | "signin" | "practice" | "leaderboard">(() => {
+    const query = new URLSearchParams(window.location.search);
+    return query.has("code") ? "account" : query.has("error") ? "signin" : "exam";
+  });
+
+  useEffect(() => {
+    if (!auth) return;
+    const { data } = auth.onAuthStateChange((event, next) => {
+      setSession(next);
+      if (event === "SIGNED_IN" && next) setScreen(current => current === "signin" ? "account" : current);
+      if (event === "SIGNED_OUT") setScreen(current => current === "account" ? "exam" : current);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  const isAccount = Boolean(session);
+  const authReady = !auth || session !== undefined;
+  const nav = <nav className="account-section-nav" aria-label="Checkpoint navigation">
+    <button type="button" className="account-button" aria-current={screen === "exam" ? "page" : undefined}
+      onClick={() => setScreen("exam")}><CodeXml aria-hidden="true" />{isAccount ? "Exam" : "Guest exam"}</button>
+    <button type="button" className="account-button" aria-current={screen === "practice" ? "page" : undefined}
+      onClick={() => setScreen("practice")}><ListChecks aria-hidden="true" />Practice</button>
+    <button type="button" className="account-button" aria-current={screen === "leaderboard" ? "page" : undefined}
+      onClick={() => setScreen("leaderboard")}><Trophy aria-hidden="true" />Leaderboard</button>
+    <button type="button" className="account-button" aria-current={screen === "account" || screen === "signin" ? "page" : undefined}
+      onClick={() => setScreen(isAccount ? "account" : "signin")}><UserRound aria-hidden="true" />{isAccount ? "My account" : "Sign in"}</button>
+  </nav>;
+
+  if (!authReady) {
+    return <div className="account-shell"><main className="account-main"><p role="status">Loading checkpoint…</p></main></div>;
+  }
+  if (screen === "practice") {
+    return <Practice navigation={nav} userId={session?.user.id} token={session?.access_token} />;
+  }
+  if (screen === "leaderboard") {
+    return <div className="account-shell">
+      <TrainerHeader navigation={nav} />
+      <Leaderboard signedIn={isAccount} onAccount={() => setScreen(isAccount ? "account" : "signin")} />
+    </div>;
+  }
+  if (screen !== "exam") {
+    return <div className="account-shell">
+      <TrainerHeader navigation={nav} />
+      {session ? <Account key={session.user.id} session={session} onExam={() => setScreen("exam")}
+        onSignOut={async () => {
+          const { error } = await auth!.signOut({ scope: "local" });
+          if (error) throw error;
+          setScreen("exam");
+        }} /> : <SignIn onGuest={() => setScreen("exam")} />}
+    </div>;
+  }
+  return <div className="app-container">
+    <Checkpoint key={session?.user.id ?? "guest"} token={session?.access_token} navigation={nav} />
+  </div>;
 }
 
 export default App;

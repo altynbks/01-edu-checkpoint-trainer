@@ -21,7 +21,14 @@ func main() {
 			fmt.Println(",")
 		}
 		row.Reset()
-		if err := encoder.Encode(problems.Problems[id]); err != nil {
+		problem := problems.Problems[id]
+		problem.Tests = problem.GradingTests()
+		entry := struct {
+			problems.Problem
+			Rules []string
+			Topic string
+		}{problem, problem.Rules(), problems.Topic(id)}
+		if err := encoder.Encode(entry); err != nil {
 			log.Fatal(err)
 		}
 		fmt.Printf("  %s", bytes.TrimSpace(row.Bytes()))
