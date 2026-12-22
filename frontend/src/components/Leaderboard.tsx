@@ -41,10 +41,15 @@ export function Leaderboard({ signedIn, onAccount }: { signedIn: boolean; onAcco
     </section> : !entries ? <p role="status">Loading leaderboard…</p> :
       <section className="leaderboard-results" aria-label="Leaderboard results">
         {!entries.length ? <>
-          <header className="leaderboard-empty account-card-header">
-            <Trophy size={24} aria-hidden="true" />
-            <h2>No ranked results yet</h2>
-            <p>Join with a public nickname and solve an exam task to appear here.</p>
+          <header className="leaderboard-empty">
+            <div className="leaderboard-empty-copy">
+              <Trophy size={24} aria-hidden="true" />
+              <h2>No ranked results yet</h2>
+              <p>Join with a public nickname and solve an exam task to appear here.</p>
+            </div>
+            <div className="empty-podium" aria-hidden="true">
+              <span>02</span><span>01</span><span>03</span>
+            </div>
           </header>
         </> : <>
           <h2 className="leaderboard-section-title">Leading results</h2>
