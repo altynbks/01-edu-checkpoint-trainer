@@ -7,6 +7,7 @@ test("provides a main program or the task's function signature", () => {
 
   for (const problem of problems) {
     const code = starterCode(problem);
+    expect(code).not.toContain('panic("not implemented")');
     const expectedFunction = /### Expected function/i.test(problem.description);
     expect(code.startsWith(expectedFunction ? "package piscine\n" : "package main\n")).toBe(true);
     if (expectedFunction) {

@@ -8,8 +8,10 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"go-playground/problems"
@@ -24,21 +26,38 @@ var groups = [][2]int{
 }
 
 type savedCheckpoint struct {
-	Path  []int `json:"path"`
-	Index int   `json:"index"`
+	ExamID      string       `json:"examId,omitempty"`
+	StartedAt   int64        `json:"startedAt,omitempty"`
+	CompletedAt int64        `json:"completedAt,omitempty"`
+	Attempted   []int        `json:"attempted,omitempty"`
+	History     []examRecord `json:"history,omitempty"`
+	Path        []int        `json:"path"`
+	Index       int          `json:"index"`
+	ExpiresAt   int64        `json:"expiresAt,omitempty"`
 }
 
 type position struct {
-	Level     int  `json:"level"`
-	ProblemID int  `json:"problemId,omitempty"`
-	Completed bool `json:"completed"`
+	ExamID    string   `json:"examId,omitempty"`
+	Rules     []string `json:"rules"`
+	Level     int      `json:"level"`
+	ProblemID int      `json:"problemId,omitempty"`
+	Completed bool     `json:"completed"`
+	ExpiresAt int64    `json:"expiresAt,omitempty"`
+	ServerNow int64    `json:"serverNow,omitempty"`
+	Expired   bool     `json:"expired,omitempty"`
 }
 
 func (s savedCheckpoint) position() position {
 	if s.Index == len(s.Path) {
-		return position{Level: len(s.Path), Completed: true}
+		return position{ExamID: s.ExamID, Level: len(s.Path), Completed: true}
 	}
-	return position{Level: s.Index + 1, ProblemID: s.Path[s.Index]}
+	id := s.Path[s.Index]
+	current := position{ExamID: s.ExamID, Level: s.Index + 1, ProblemID: id, ExpiresAt: s.ExpiresAt, Rules: problems.Problems[id].Rules()}
+	if s.ExpiresAt != 0 {
+		current.ServerNow = time.Now().UnixMilli()
+		current.Expired = current.ServerNow >= s.ExpiresAt
+	}
+	return current
 }
 
 type Checkpoint struct {
@@ -55,11 +74,16 @@ func NewCheckpoint(dir string) (*Checkpoint, error) {
 	return &Checkpoint{dir: dir, active: make(map[string]bool), run: runner.RunGoCode}, nil
 }
 
+func guestID(id string) bool {
+	return len(id) == 26 && !strings.ContainsFunc(id, func(r rune) bool {
+		return !(r >= 'A' && r <= 'Z' || r >= '2' && r <= '7')
+	})
+}
+
 func (h *Checkpoint) load(id string) (savedCheckpoint, error) {
 	var saved savedCheckpoint
-	if len(id) != 26 || strings.ContainsFunc(id, func(r rune) bool {
-		return !(r >= 'A' && r <= 'Z' || r >= '2' && r <= '7')
-	}) {
+	accountID, account := strings.CutPrefix(id, "account-")
+	if !guestID(id) && !(account && accountIDPattern.MatchString(accountID)) {
 		return saved, os.ErrNotExist
 	}
 	data, err := os.ReadFile(filepath.Join(h.dir, id+".json"))
@@ -81,7 +105,11 @@ func (h *Checkpoint) load(id string) (savedCheckpoint, error) {
 }
 
 func (h *Checkpoint) save(id string, saved savedCheckpoint) error {
-	data, err := json.Marshal(saved)
+	return h.saveJSON(id+".json", saved)
+}
+
+func (h *Checkpoint) saveJSON(filename string, value any) error {
+	data, err := json.Marshal(value)
 	if err != nil {
 		return err
 	}
@@ -94,23 +122,46 @@ func (h *Checkpoint) save(id string, saved savedCheckpoint) error {
 	if err := errors.Join(writeErr, temp.Close()); err != nil {
 		return err
 	}
-	return os.Rename(temp.Name(), filepath.Join(h.dir, id+".json"))
+	return os.Rename(temp.Name(), filepath.Join(h.dir, filename))
 }
 
 func (h *Checkpoint) Status(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
+	id, account, ok := checkpointOwner(c)
+	if !ok {
+		return
+	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
 
-	id, _ := c.Cookie(sessionCookie)
 	saved, err := h.load(id)
+	if err == nil && c.Request.Method == http.MethodPost {
+		current := saved.position()
+		if (!current.Expired && !current.Completed) || h.active[id] {
+			c.JSON(http.StatusConflict, current)
+			return
+		}
+		var history []examRecord
+		if account {
+			history = append([]examRecord{saved.exam(time.Now().UnixMilli())}, saved.History...)
+		}
+		saved = savedCheckpoint{History: history}
+		err = os.ErrNotExist
+	}
 	if errors.Is(err, os.ErrNotExist) {
-		id = rand.Text()
+		if !account {
+			id = rand.Text()
+		} else {
+			saved.ExamID = rand.Text()
+		}
+		now := time.Now()
+		saved.StartedAt = now.UnixMilli()
+		saved.ExpiresAt = now.Add(2 * time.Hour).UnixMilli()
 		for _, group := range groups {
 			saved.Path = append(saved.Path, group[0]+randv2.IntN(group[1]-group[0]+1))
 		}
 		err = h.save(id, saved)
-		if err == nil {
+		if err == nil && !account {
 			http.SetCookie(c.Writer, &http.Cookie{
 				Name: sessionCookie, Value: id, Path: "/", HttpOnly: true,
 				MaxAge: 60 * 60 * 24 * 365, Secure: c.Request.TLS != nil,
@@ -129,6 +180,7 @@ type attempt struct {
 	ProblemID int    `json:"problemId"`
 	Code      string `json:"code"`
 	Mode      string `json:"mode"`
+	ExamID    string `json:"examId,omitempty"`
 }
 
 func (h *Checkpoint) Submit(c *gin.Context) {
@@ -140,7 +192,10 @@ func (h *Checkpoint) Submit(c *gin.Context) {
 		return
 	}
 
-	id, _ := c.Cookie(sessionCookie)
+	id, account, ok := checkpointOwner(c)
+	if !ok {
+		return
+	}
 	h.mu.Lock()
 	saved, err := h.load(id)
 	if err != nil {
@@ -153,7 +208,12 @@ func (h *Checkpoint) Submit(c *gin.Context) {
 		return
 	}
 	current := saved.position()
-	if current.Completed || req.ProblemID != current.ProblemID {
+	if current.Expired {
+		h.mu.Unlock()
+		c.JSON(http.StatusConflict, gin.H{"status": "Time expired", "checkpoint": current})
+		return
+	}
+	if current.Completed || req.ProblemID != current.ProblemID || (account && req.ExamID != current.ExamID) {
 		h.mu.Unlock()
 		c.JSON(http.StatusConflict, gin.H{"status": "Checkpoint changed", "checkpoint": current})
 		return
@@ -172,8 +232,22 @@ func (h *Checkpoint) Submit(c *gin.Context) {
 	}()
 
 	result := h.run(req.Code, problems.Problems[current.ProblemID], req.Mode)
-	if req.Mode == "submit" && result.Status == "Accepted" {
+	if current = saved.position(); current.Expired {
+		c.JSON(http.StatusConflict, gin.H{"status": "Time expired", "checkpoint": current})
+		return
+	}
+	accepted := req.Mode == "submit" && result.Status == "Accepted"
+	newAttempt := account && req.Mode == "submit" && gradingVerdict(result.Status) && !slices.Contains(saved.Attempted, req.ProblemID)
+	if newAttempt {
+		saved.Attempted = append(saved.Attempted, req.ProblemID)
+	}
+	if accepted {
 		saved.Index++
+		if account && saved.Index == len(saved.Path) {
+			saved.CompletedAt = time.Now().UnixMilli()
+		}
+	}
+	if accepted || newAttempt {
 		h.mu.Lock()
 		err = h.save(id, saved)
 		h.mu.Unlock()
@@ -182,8 +256,21 @@ func (h *Checkpoint) Submit(c *gin.Context) {
 			return
 		}
 	}
+	if req.Mode == "submit" && result.Status != "Compilation Error" && result.Status != "Restricted Code" {
+		result.Output = ""
+	}
 	c.JSON(http.StatusOK, gin.H{
 		"status": result.Status, "output": result.Output,
 		"checkpoint": saved.position(),
 	})
+}
+
+func gradingVerdict(status string) bool {
+	switch status {
+	case "Accepted", "Wrong Answer", "Compilation Error", "Restricted Code", "Runtime Error",
+		"Time Limit Exceeded", "Memory Limit Exceeded", "Output Limit Exceeded":
+		return true
+	default:
+		return false
+	}
 }

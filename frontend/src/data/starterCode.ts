@@ -7,5 +7,5 @@ export function starterCode(problem: Problem): string {
 
   if (!signature) return "package main\n\nfunc main() {\n}\n";
 
-  return `package piscine\n\n${signature} {\n\tpanic("not implemented")\n}\n`;
+  return `package piscine\n\n${signature} {\n\t// Write your code here\n}\n`;
 }

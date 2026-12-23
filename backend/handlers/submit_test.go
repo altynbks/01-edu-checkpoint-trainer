@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"testing"
 
 	"github.com/gin-gonic/gin"
@@ -22,7 +23,7 @@ func TestCheckpointProgression(t *testing.T) {
 	calls := 0
 	handler.run = func(code string, _ problems.Problem, _ string) runner.Result {
 		calls++
-		return runner.Result{Status: code, Tests: []runner.TestResult{{Expected: "hidden"}}}
+		return runner.Result{Status: code, Output: "test diagnostics"}
 	}
 	routes := gin.New()
 	routes.GET("/api/checkpoint", handler.Status)
@@ -50,7 +51,8 @@ func TestCheckpointProgression(t *testing.T) {
 	if err := json.Unmarshal(initial.Body.Bytes(), &first); err != nil {
 		t.Fatal(err)
 	}
-	if first.Level != 1 || first.ProblemID < 1 || first.ProblemID > 5 || first.Completed {
+	if first.Level != 1 || first.ProblemID < 1 || first.ProblemID > 5 || first.Completed ||
+		first.Expired || first.ExpiresAt <= first.ServerNow {
 		t.Fatalf("invalid starting position: %+v", first)
 	}
 	cookie := initial.Result().Cookies()[0]
@@ -65,16 +67,22 @@ func TestCheckpointProgression(t *testing.T) {
 	for _, scenario := range []struct{ mode, verdict string }{
 		{"run", "Accepted"}, {"submit", "Wrong Answer"}, {"submit", "Compilation Error"},
 	} {
-		w := request(http.MethodPost, "/run", cookie, attempt{first.ProblemID, scenario.verdict, scenario.mode})
+		w := request(http.MethodPost, "/run", cookie, attempt{ProblemID: first.ProblemID, Code: scenario.verdict, Mode: scenario.mode})
 		var response struct {
 			Checkpoint position
-			Tests      []runner.TestResult
+			Tests      json.RawMessage
+			Output     string
 		}
 		if err := json.Unmarshal(w.Body.Bytes(), &response); err != nil {
 			t.Fatal(err)
 		}
-		if w.Code != http.StatusOK || response.Checkpoint != first || response.Tests != nil {
+		// The response reports the current server time even when progress stays the same.
+		response.Checkpoint.ServerNow = first.ServerNow
+		if w.Code != http.StatusOK || !reflect.DeepEqual(response.Checkpoint, first) || response.Tests != nil {
 			t.Fatalf("attempt changed progress or exposed tests: %s", w.Body.String())
+		}
+		if scenario.verdict == "Wrong Answer" && response.Output != "" {
+			t.Fatalf("response exposed output from a hidden case: %s", w.Body.String())
 		}
 	}
 
@@ -83,11 +91,11 @@ func TestCheckpointProgression(t *testing.T) {
 		t.Fatal(err)
 	}
 	for i, id := range saved.Path {
-		w := request(http.MethodPost, "/run", cookie, attempt{id, "Accepted", "submit"})
+		w := request(http.MethodPost, "/run", cookie, attempt{ProblemID: id, Code: "Accepted", Mode: "submit"})
 		if w.Code != http.StatusOK {
 			t.Fatalf("level %d: %s", i+1, w.Body.String())
 		}
-		duplicate := request(http.MethodPost, "/run", cookie, attempt{id, "Accepted", "submit"})
+		duplicate := request(http.MethodPost, "/run", cookie, attempt{ProblemID: id, Code: "Accepted", Mode: "submit"})
 		if duplicate.Code != http.StatusConflict {
 			t.Fatalf("level %d accepted a stale submission: %s", i+1, duplicate.Body.String())
 		}

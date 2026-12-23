@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="180" viewBox="0 0 1200 180" role="img" aria-labelledby="title desc">
+  <title id="title">The checkpoint workflow</title>
+  <desc id="desc">Read the task, run your code, and submit to unlock the next checkpoint.</desc>
+  <rect x="1" y="1" width="1198" height="178" rx="18" fill="#211e2b" stroke="#4e435f"/>
+  <g font-family="Consolas, monospace" font-size="14" fill="#bdaaff">
+    <text x="36" y="39">01 / READ</text>
+    <text x="452" y="39">02 / RUN</text>
+    <text x="868" y="39">03 / SUBMIT</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#f6f4fc">
+    <text x="36" y="78">Understand the task</text>
+    <text x="452" y="78">Try your solution</text>
+    <text x="868" y="78">Pass the checkpoint</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="17" fill="#c7c0d4">
+    <text x="36" y="111">Read the rules and examples.</text>
+    <text x="452" y="111">Inspect output and fix errors.</text>
+    <text x="868" y="111">Submit to hidden tests.</text>
+  </g>
+  <g stroke="#77628f" stroke-width="1.5" fill="none">
+    <path d="M36 143H340 M364 143H402l-6-5m6 5-6 5"/>
+    <path d="M452 143H756 M780 143H818l-6-5m6 5-6 5"/>
+    <path d="M868 143H1164"/>
+  </g>
+</svg>
