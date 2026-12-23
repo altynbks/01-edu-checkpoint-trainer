@@ -9,19 +9,14 @@
   &nbsp;·&nbsp; <a href="#deployment">Deployment</a>
 </p>
 
-<p align="center">
-  <img alt="Go 1.25" src="https://img.shields.io/badge/Go-1.25-00ADD8?logo=go&logoColor=white" />
-  <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" />
-  <img alt="Supabase" src="https://img.shields.io/badge/Auth-Supabase-3ECF8E?logo=supabase&logoColor=white" />
-  <img alt="Vercel" src="https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white" />
-</p>
-
 ## About
 
 Checkpoint Go is a Go training app inspired by the 01 Edu checkpoint experience. Work through a ten-level exam, practice individual exercises, and keep track of your progress. You can start as a guest or sign in to keep an account history.
 
+Built with Go, React, Supabase Auth, Upstash Redis and Vercel.
+
 <p align="center">
-  <img src="docs/readme/workflow.svg" alt="Read the task, run your solution, then submit to pass the checkpoint" width="100%" />
+  <img src="docs/readme/trainer.png" alt="Checkpoint Go guest exam with task instructions, Go editor, and Run and Submit controls" width="100%" />
 </p>
 
 ## Features
@@ -93,7 +88,7 @@ frontend/server/    Authentication, judging, storage and leaderboard
 backend/problems/   Go exercise catalog and test cases
 backend/judge/      Go submission checker
 supabase/           Database migrations
-docs/readme/        README banners
+docs/readme/        README banner and application screenshot
 ```
 
 ### Checks

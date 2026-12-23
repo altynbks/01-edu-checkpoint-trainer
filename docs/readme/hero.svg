@@ -1,61 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="200" viewBox="0 0 1200 200" role="img" aria-labelledby="title desc">
   <title id="title">Checkpoint Go</title>
-  <desc id="desc">Go programming checkpoint trainer, with violet contour lines and a terminal window.</desc>
-  <defs>
-    <linearGradient id="bg" x2="1" y2="1">
-      <stop stop-color="#18171f"/>
-      <stop offset="1" stop-color="#282336"/>
-    </linearGradient>
-    <linearGradient id="accent" x2="1" y2="0">
-      <stop stop-color="#b69aff"/>
-      <stop offset="1" stop-color="#8064e8"/>
-    </linearGradient>
-    <clipPath id="frame"><rect width="1200" height="330" rx="22"/></clipPath>
-  </defs>
-  <g clip-path="url(#frame)">
-    <rect width="1200" height="330" fill="url(#bg)"/>
-    <g fill="none" stroke="#9b83df" stroke-width="1.2" opacity=".32">
-      <path d="M 530 350 C 520 240, 660 275, 755 172 S 920 45, 1230 92"/>
-      <path d="M 542 350 C 531 236, 672 270, 766 167 S 933 40, 1238 85"/>
-      <path d="M 554 350 C 542 232, 684 265, 777 162 S 946 35, 1246 78"/>
-      <path d="M 566 350 C 553 228, 696 260, 788 157 S 959 30, 1254 71"/>
-      <path d="M 578 350 C 564 224, 708 255, 799 152 S 972 25, 1262 64"/>
-      <path d="M 590 350 C 575 220, 720 250, 810 147 S 985 20, 1270 57"/>
-      <path d="M 602 350 C 586 216, 732 245, 821 142 S 998 15, 1278 50"/>
-      <path d="M 614 350 C 597 212, 744 240, 832 137 S 1011 10, 1286 43"/>
-      <path d="M 626 350 C 608 208, 756 235, 843 132 S 1024 5, 1294 36"/>
-      <path d="M 638 350 C 619 204, 768 230, 854 127 S 1037 0, 1302 29"/>
-      <path d="M 650 350 C 630 200, 780 225, 865 122 S 1050 -5, 1310 22"/>
-      <path d="M 662 350 C 641 196, 792 220, 876 117 S 1063 -10, 1318 15"/>
-      <path d="M 674 350 C 652 192, 804 215, 887 112 S 1076 -15, 1326 8"/>
-      <path d="M 686 350 C 663 188, 816 210, 898 107 S 1089 -20, 1334 1"/>
-      <path d="M 698 350 C 674 184, 828 205, 909 102 S 1102 -25, 1342 -6"/>
-      <path d="M 710 350 C 685 180, 840 200, 920 97 S 1115 -30, 1350 -13"/>
-      <path d="M 722 350 C 696 176, 852 195, 931 92 S 1128 -35, 1358 -20"/>
-      <path d="M 734 350 C 707 172, 864 190, 942 87 S 1141 -40, 1366 -27"/>
-      <path d="M 746 350 C 718 168, 876 185, 953 82 S 1154 -45, 1374 -34"/>
-      <path d="M 758 350 C 729 164, 888 180, 964 77 S 1167 -50, 1382 -41"/>
-      <path d="M 770 350 C 740 160, 900 175, 975 72 S 1180 -55, 1390 -48"/>
+  <desc id="desc">A Go programming trainer with ten exam checkpoints.</desc>
+  <rect width="1200" height="200" rx="12" fill="#1b1e20"/>
+  <path d="M0 184H1200" stroke="#34373a"/>
+  <rect x="40" y="38" width="34" height="34" rx="6" fill="#aa89ff"/>
+  <text x="47" y="61" font-family="Consolas, monospace" font-size="19" font-weight="700" fill="#1b1e20">{ }</text>
+  <text x="40" y="123" font-family="Arial, sans-serif" font-size="48" font-weight="700" letter-spacing="-1.5" fill="#f2f1f5">Checkpoint Go</text>
+  <text x="42" y="156" font-family="Arial, sans-serif" font-size="19" fill="#b6b4bf">Go practice and timed checkpoint exams</text>
+  <g transform="translate(730 64)">
+    <text y="0" font-family="Consolas, monospace" font-size="14" fill="#b6b4bf">Exam progress</text>
+    <g fill="#45454e">
+      <rect x="0" y="22" width="32" height="8" rx="2" fill="#aa89ff"/>
+      <rect x="42" y="22" width="32" height="8" rx="2"/>
+      <rect x="84" y="22" width="32" height="8" rx="2"/>
+      <rect x="126" y="22" width="32" height="8" rx="2"/>
+      <rect x="168" y="22" width="32" height="8" rx="2"/>
+      <rect x="210" y="22" width="32" height="8" rx="2"/>
+      <rect x="252" y="22" width="32" height="8" rx="2"/>
+      <rect x="294" y="22" width="32" height="8" rx="2"/>
+      <rect x="336" y="22" width="32" height="8" rx="2"/>
+      <rect x="378" y="22" width="32" height="8" rx="2"/>
     </g>
-    <rect x="52" y="51" width="38" height="4" rx="2" fill="url(#accent)"/>
-    <text x="52" y="89" fill="#bdaaff" font-family="Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="3">01 EDU / GO</text>
-    <text x="48" y="167" fill="#f6f4fc" font-family="Arial, sans-serif" font-size="65" font-weight="700" letter-spacing="-3">Checkpoint Go</text>
-    <text x="52" y="208" fill="#cbc7d8" font-family="Arial, sans-serif" font-size="22">Practice Go. Pass checkpoints. Track progress.</text>
-    <g transform="translate(52 252)">
-      <rect width="167" height="32" rx="16" fill="#353044" stroke="#514663"/>
-      <text x="15" y="21" fill="#d9cfff" font-family="Consolas, monospace" font-size="13">GO TRAINING</text>
-    </g>
-    <g transform="translate(830 77)">
-      <rect x="0" y="8" width="296" height="178" rx="15" fill="#111018" opacity=".4"/>
-      <rect width="296" height="178" rx="15" fill="#211e2b" stroke="#716186" stroke-width="1.5"/>
-      <path d="M0 34H296" stroke="#4a405a"/>
-      <g fill="#a48bea"><circle cx="18" cy="17" r="4"/><circle cx="32" cy="17" r="4" opacity=".7"/><circle cx="46" cy="17" r="4" opacity=".45"/></g>
-      <g font-family="Consolas, monospace" font-size="16">
-        <text x="18" y="65" fill="#bdaaff">$ <tspan fill="#f0edf9">go run main.go</tspan></text>
-        <text x="18" y="96" fill="#c6c0d4">checkpoint passed</text>
-        <text x="18" y="129" fill="#bdaaff">❯</text>
-        <rect x="39" y="116" width="9" height="17" rx="2" fill="#bdaaff"/>
-      </g>
-    </g>
+    <text y="60" font-family="Consolas, monospace" font-size="14" fill="#b6b4bf">01 / 10</text>
   </g>
 </svg>
